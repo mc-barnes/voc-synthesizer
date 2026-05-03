@@ -1,0 +1,39 @@
+# Theme Registry — Source of Truth
+# Updated by: theme-extractor agent
+# Last updated: (not yet run)
+#
+# Schema:
+#   next_id: integer — next available theme ID number
+#   themes: map of THM-nnn keys, each containing:
+#     canonical_name: string — primary theme name
+#     aliases: list of string — alternative phrasings
+#     status: active | merged | split | retired
+#     first_seen: date (YYYY-MM-DD)
+#     kano_class: basic | performance | delighter | indifferent | null
+#     rice_score: number | null
+#     rice_components:
+#       reach: number | null
+#       impact: number (1-3) | null
+#       confidence: number (0-100%) | null
+#       effort: number (1-5) | null
+#     weekly_counts: map of ISO week (YYYY-Wnn) to mention count
+#     total_mentions: integer
+#     linked_quotes: list (max 10) of {input, line, text}
+#     segment_distribution:
+#       by_client: map of client name to count
+#       by_persona: map of persona to count
+#       by_channel: map of channel to count
+#     merged_from: list of THM-nnn IDs (if this absorbed others)
+#     split_from: THM-nnn | null (if split from another)
+#     related_themes: list of THM-nnn IDs
+#
+# Rules:
+#   - IDs are sequential and NEVER reused
+#   - Merges: keep lower ID active, set higher to merged
+#   - Splits: keep original as split, create new IDs
+#   - weekly_counts uses ISO 8601 week numbers
+#   - linked_quotes capped at 10; prefer diversity across clients/personas
+
+next_id: 1
+
+themes: {}
