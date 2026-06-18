@@ -1,42 +1,42 @@
 # Thematic Analysis for VoC Synthesis
 
-Reference methodology adapted from Braun & Clarke (2006) reflexive thematic analysis, modified for product Voice-of-Customer contexts where speed and actionability matter more than academic rigor.
+Reference methodology adapted from Braun & Clarke (2006) reflexive thematic analysis, modified for B2B product Voice-of-Customer contexts where speed and actionability matter more than academic rigor, and where N is low and high-value.
 
 ## The 6 Phases (Adapted)
 
 ### Phase 1: Familiarization
-Read the input documents. Note initial impressions, recurring words, emotional intensity. Do not assign themes yet.
+Read the input documents. Note initial impressions, recurring asks, where signal is first-hand vs. relayed. Do not assign themes yet.
 
-In VoC context: read all unprocessed inputs in a single pass before making any theme assignments. This prevents anchoring on the first few documents.
+In VoC context: read all unprocessed inputs in a single pass before making any theme assignments. This prevents anchoring on the first few documents (or the loudest account).
 
 ### Phase 2: Initial Code Generation
-Mark segments of text that capture a distinct idea, complaint, request, or experience. A single input may generate multiple codes.
+Mark segments of text that capture a distinct ask, need, blocker, or experience. A single input may generate multiple codes.
 
-**Code = a verbatim or near-verbatim segment tied to a user need, pain point, or experience.**
+**Code = a verbatim or near-verbatim segment tied to a client need, blocker, or evaluation criterion.**
 
 Examples:
-- "I just want to know if it's covered before I go" → code: pre-visit coverage certainty
-- "I waited 20 minutes on hold" → code: excessive hold time
-- "The app crashed when I tried to view claims" → code: mobile app stability
+- "we can't run the survival analysis without a reliable death date" → code: mortality linkage gap
+- "the monthly refresh lands about six weeks after close" → code: delivery latency
+- "your data dictionary is three years out of date" → code: provenance documentation gap
 
 ### Phase 3: Theme Construction
 Group related codes into candidate themes. A theme captures a pattern of shared meaning across multiple inputs.
 
-**Theme ≠ topic.** A topic is a subject area ("urgent care"). A theme is a pattern of meaning ("members lack confidence in coverage information, leading to care avoidance or surprise bills").
+**Theme ≠ topic.** A topic is a subject area ("EHR data"). A theme is a pattern of meaning ("clients can't run oncology survival studies because the data lacks a validated mortality linkage").
 
 Good themes:
-- Describe a user experience pattern, not just a feature area
-- Are supported by multiple codes from different inputs
-- Have a clear "so what" — they connect to a product or business decision
+- Describe a client job-to-be-done or blocker, not just a data asset
+- Are supported by multiple codes from different inputs (ideally different accounts)
+- Have a clear "so what" — they connect to a product or revenue decision
 
 Bad themes:
-- Too broad: "patients are unhappy" (no actionable signal)
-- Too narrow: "one patient couldn't find the search bar" (single data point)
-- Topic-only: "medication side effects" (no pattern of meaning)
+- Too broad: "clients want better data" (no actionable signal)
+- Too narrow: "one analyst at one account couldn't find a field in the data dictionary" (single data point)
+- Topic-only: "EHR depth" (no pattern of meaning)
 
 ### Phase 4: Theme Review
 Check each candidate theme against the evidence:
-- Does the theme have support from at least 3 inputs? (Below 3 = emerging signal, not a confirmed theme)
+- Does the theme have support from at least 3 inputs, ideally from 2+ distinct accounts? (Below that = emerging/candidate signal, not a confirmed theme)
 - Are the grouped codes actually about the same underlying issue?
 - Should any theme be split (it's actually two distinct issues)?
 - Should any themes merge (they're the same issue from different angles)?
@@ -45,13 +45,13 @@ Check each candidate theme against the evidence:
 Write a canonical name and 2-3 sentence summary for each theme. The name should be specific enough to distinguish from related themes.
 
 **Naming convention:** `{subject} {problem pattern}`
-- Good: "Urgent care coverage confusion"
-- Good: "Surprise billing anxiety"
-- Bad: "Coverage issues" (too vague)
-- Bad: "Member called about urgent care on April 15" (too specific, that's an event not a theme)
+- Good: "Mortality / death-index linkage gap"
+- Good: "Specialty-pharmacy dispensing linkage"
+- Bad: "Data issues" (too vague)
+- Bad: "Northwind asked about mortality on May 12" (too specific — that's an event, not a theme)
 
 ### Phase 6: Registry Update
-Map confirmed themes to the persistent registry. This is where VoC synthesis diverges from academic thematic analysis — themes persist across analysis cycles.
+Map confirmed themes to the persistent registry. This is where VoC synthesis diverges from academic thematic analysis — themes persist across analysis cycles, and the registry carries the account/source rollups the bias-auditor reads.
 
 ---
 
@@ -59,14 +59,14 @@ Map confirmed themes to the persistent registry. This is where VoC synthesis div
 
 When matching a new code against existing themes, check:
 
-1. **Same root cause?** Two complaints that stem from the same system/process failure belong to the same theme, even if the surface symptoms differ.
-   - "I got different answers about coverage" + "The app shows different info than the phone agent" → same theme (inconsistent coverage information)
+1. **Same root cause?** Two asks that stem from the same data gap belong to the same theme, even if the surface symptoms differ.
+   - "we get different death dates from two feeds" + "the mortality flag disagrees with the obituary linkage" → same theme (inconsistent mortality linkage)
 
-2. **Same user need?** Two complaints that express the same underlying need belong to the same theme.
-   - "I want to know before I go" + "I need to check coverage in advance" → same theme (pre-visit coverage certainty)
+2. **Same client job-to-be-done?** Two asks that express the same underlying need belong to the same theme.
+   - "we need to tie claims to EHR per patient" + "we need a longitudinal record across sources" → same theme (claims-to-EHR patient-record linkage)
 
-3. **Same product surface area?** This is the weakest heuristic — use only as a tiebreaker. Two complaints about the same feature may be different themes if the root cause or user need differs.
-   - "The app is slow" vs. "The app shows wrong info" → different themes despite same surface area
+3. **Same data asset?** This is the weakest heuristic — use only as a tiebreaker. Two asks about the same dataset may be different themes if the root cause or job differs.
+   - "the lab feed is incomplete" vs. "the lab feed has the wrong units" → different themes despite the same asset
 
 **When in doubt, keep separate.** It's easier to merge themes later than to split them. Premature merging loses signal.
 
@@ -78,8 +78,8 @@ Propose a merge when:
 - Addressing one theme would necessarily address the other
 
 Do NOT merge when:
-- Themes share a topic but differ in root cause
-- Themes affect different personas (even if the complaint sounds similar)
+- Themes share a data asset but differ in root cause
+- Themes are raised by different client roles (even if the ask sounds similar)
 - One theme is a subset of another but has distinct actionability (keep the subset as a related theme)
 
 **Merges are always proposals.** Set the merge proposal in the extraction report and let the human confirm.
@@ -88,15 +88,15 @@ Do NOT merge when:
 
 When selecting representative quotes for a theme (max 10 per theme):
 
-1. **Diversity first:** Prefer quotes from different clients, personas, and channels over multiple quotes from the same source
-2. **Specificity:** Prefer quotes that are specific ("I waited 20 minutes") over vague ("the service is bad")
-3. **Emotional resonance:** Include at least one quote that conveys the emotional impact (frustration, anxiety, confusion)
+1. **Diversity first:** Prefer quotes from different accounts, personas, and channels over multiple quotes from the same source
+2. **Specificity:** Prefer quotes that are specific ("the refresh lands six weeks after close") over vague ("delivery is slow")
+3. **Business stakes:** Include at least one quote that conveys the stakes — a blocked study, a stalled deal, a lost deal
 4. **Recency:** When all else is equal, prefer more recent quotes
-5. **Attribution:** Every quote must include: input file path, line number, persona, client, channel, date
+5. **Attribution:** Every quote must include: input file path, line number, persona, account, channel, date
 
 ## Semantic vs. Latent Themes
 
-- **Semantic themes** are explicitly stated: "I'm confused about my coverage" → theme about coverage confusion
-- **Latent themes** are inferred from patterns: Multiple members avoid care due to cost uncertainty → theme about care avoidance (even if nobody says "I'm avoiding care")
+- **Semantic themes** are explicitly stated: "we need a death-index linkage" → mortality linkage theme
+- **Latent themes** are inferred from patterns: multiple accounts quietly descope oncology survival studies → theme about survival-analysis blockers (even if nobody names mortality directly)
 
 For VoC synthesis, prioritize semantic themes. Latent themes require higher evidence bars (5+ inputs showing the pattern) and should be flagged as interpretive in the theme summary.

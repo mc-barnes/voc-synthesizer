@@ -20,9 +20,13 @@
 #     total_mentions: integer
 #     linked_quotes: list (max 10) of {input, line, text}
 #     segment_distribution:
-#       by_client: map of client name to count
-#       by_persona: map of persona to count
+#       by_account: map of (synthetic) account name to count   # single-account concentration + revenue-weighting
+#       by_arr_context: map of {whale, strategic, mid, small} to count   # revenue-weighted view (severity-scorer)
+#       by_persona: map of persona to count   # client roles only; relay/market voice is `unknown`
 #       by_channel: map of channel to count
+#       by_source: map of {firsthand, sales-relay} to count   # sales-relay / optimism check
+#       distinct_accounts: integer — count of DISTINCT accounts (not mentions); drives account-count sample-size check
+#       win_loss_present: bool — whether any win-loss / churned-account input backs this theme (survivorship check)
 #     merged_from: list of THM-nnn IDs (if this absorbed others)
 #     split_from: THM-nnn | null (if split from another)
 #     related_themes: list of THM-nnn IDs
@@ -31,8 +35,9 @@
 #   - IDs are sequential and NEVER reused
 #   - Merges: keep lower ID active, set higher to merged
 #   - Splits: keep original as split, create new IDs
-#   - weekly_counts uses ISO 8601 week numbers
-#   - linked_quotes capped at 10; prefer diversity across clients/personas
+#   - weekly_counts uses ISO 8601 week numbers (raw substrate); read trend over a trailing window + QTD, not WoW (B2B signal is lumpy)
+#   - linked_quotes capped at 10; prefer diversity across accounts/personas
+#   - count DISTINCT ACCOUNTS, not mentions, for concentration and sample-size analysis
 
 next_id: 1
 

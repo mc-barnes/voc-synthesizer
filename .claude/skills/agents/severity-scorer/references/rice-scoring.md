@@ -1,258 +1,171 @@
-# RICE Scoring for VoC Theme Prioritization
+# RICE Scoring for B2B Data-Product Theme Prioritization
 
-Reference guide for applying the RICE framework to scored VoC themes. Adapted from Intercom's original RICE framework (Sean McBride, 2016) with modifications for qualitative VoC data where reach and confidence require estimation rather than direct measurement.
+Reference guide for applying RICE to scored VoC themes in a B2B real-world-data context (de-identified claims/EHR data licensed to life-science clients). Adapted from Intercom's original RICE framework (Sean McBride, 2016), reinterpreted so that Reach, Impact, and Effort mean what they mean for a *data product sold to a small number of high-value clients* — not a consumer app with millions of users.
 
 ## Overview
 
-RICE is a prioritization framework that scores initiatives across four dimensions:
+RICE scores initiatives across four dimensions:
 
-- **R**each — How many users are affected?
-- **I**mpact — How much does it affect each user?
-- **C**onfidence — How certain are we in our estimates?
-- **E**ffort — How much work is required to address it?
+- **R**each — How big is the opportunity? (clients / studies / addressable segment — **not** end-user count)
+- **I**mpact — How much strategic/revenue value if we serve it?
+- **C**onfidence — How much do we trust the signal?
+- **E**ffort — How hard is the *data* lift (acquisition, curation, linkage, informatics)?
 
-The framework produces a single composite score that enables relative ranking. The score is not an absolute measure of value — it is a structured argument that makes assumptions explicit and challengeable.
+The score is not an absolute measure of value — it is a structured argument that makes assumptions explicit and challengeable. In B2B we compute it **two ways**: a client-count RICE and a revenue-weighted RICE$.
 
 ## Formula
 
 ```
-RICE Score = (Reach * Impact * Confidence) / Effort / 8
+RICE  = (Reach * Impact * Confidence) / Effort
+RICE$ = (RevenueReach * Impact * Confidence) / Effort
 ```
 
-The `/8` normalizer keeps scores in a human-readable range. Without normalization, themes with reach in the thousands and impact of 3 produce scores in the tens of thousands, which makes relative comparison harder and creates false precision. The `/8` divisor was chosen empirically to keep most scores in the range of 0-2000.
+The consumer `/8` normalizer is **dropped** — B2B Reach (clients/studies) is already small and human-readable. `RevenueReach` weights the backing accounts by `arr-context` (whale=4, strategic=3, mid=2, small=1, or actual ARR when known). Present both rankings; the gap between them is the revenue-weighting insight.
 
 ## Component Scoring Guides
 
 ### Reach
 
-**What it measures:** The estimated number of users affected by this theme over a defined time period.
+**What it measures:** the size of the opportunity the data asset would serve. **Not** the number of end users / patients.
 
-**How to estimate from VoC data:**
+**How to estimate from B2B VoC data:**
 
-1. Start with `segment_distribution` in the theme registry. This records which patient populations, personas, and channels have mentioned the theme.
-2. For each affected segment, estimate the total population size from domain config in CLAUDE.md.
-3. Apply a multiplier for the "silent majority" — typically, for every user who reports an issue through VoC channels, 5-10 users experience it silently. Use 5x as the default multiplier unless domain config specifies otherwise.
-4. Sum across non-overlapping segments.
+1. Start with `segment_distribution` in the registry — `distinct_accounts` and `by_account` tell you how many real buyers have raised the theme.
+2. Generalize from observed accounts to the **comparable-buyer segment** using market context (`analyst-note`, `conference-intel`): if 4 oncology-RWE buyers raised it and analysts size that buyer segment at ~30, Reach is grounded in both.
+3. Alternatively, count the **studies / use-cases** the asset would unblock if that is the more natural unit (e.g., "every oncology survival study needs this").
+4. Do not invent numbers. Cite the basis (observed accounts + named market estimate).
 
-**Scale:** Actual user count estimate. Do not use a 1-5 scale for reach — real numbers force honest estimation and make the assumptions auditable.
+**Scale:** a real count (clients, prospects, or studies) or a defensible segment estimate. Do **not** use a 1–5 scale — real numbers force honest, auditable estimation.
 
-**Example:** If THM-001 has mentions from the cardiology patient population (15,000 patients) and the primary care population (8,000 patients), and the theme mentions come from 3 unique personas across both populations, reach estimate is the sum of affected populations, not the sum of mentions.
+**Caution — don't double-count:** an account counted in the observed set and again in the segment estimate is one buyer. Use the segment estimate as the reach and treat observed accounts as the evidence that the segment is real, not as additive reach.
 
-**Caution:** Do not double-count users who appear in multiple segments. A patient who is counted under the cardiology population and also under the "Medicare" persona segment is one user, not two.
-
-### Reach Estimation for Unstructured Channels
-
-Structured channels (patient-call, physician-call) produce one signal per affected user — a patient calls because they experienced a problem. Unstructured channels (tiktok, instagram, patient-advocacy-blog) break this assumption. A single viral TikTok about medication side effects may generate 200 comments, but those 200 comments are not 200 patients independently reporting the same issue. They are 200 people reacting to one person's post. **Comment count does not equal reach.**
-
-**Why comment count is not reach:**
-- Comments include empathy ("so sorry this happened to you"), off-topic reactions, and platform-driven engagement behavior (algorithm rewards controversy).
-- A post with 200 comments and 50,000 views means 50,000 people were exposed, not that 200 people are affected. Most commenters are not reporting their own experience.
-- One blog post that references 50 patient stories has reach equal to the blog's audience, not 50x per-story reach. The blog is a single source that aggregates anecdotes.
-
-**Engagement metrics as reach proxy:**
-When `engagement-views` is available in the theme metadata, use view count as the upper bound of exposure, then apply a platform-specific engagement-to-affected ratio to estimate how many viewers are actually patients affected by the issue:
-
-| Platform | Metric | Engagement-to-Affected Ratio | Rationale |
-|----------|--------|------------------------------|-----------|
-| TikTok | views | ~2% of viewers | Broad audience, low demographic match to patient population, high passive consumption |
-| Instagram | views | ~3% of viewers | Slightly more targeted, health content niches have higher relevance |
-| Patient advocacy blog | unique visitors | ~5% of visitors | Self-selected audience seeking health information, higher relevance |
-
-These ratios are conservative starting points. Adjust based on domain config if the content is highly targeted (e.g., a neonatal care TikTok creator whose audience is primarily NICU parents would warrant a higher ratio).
-
-**The advocate amplification problem:**
-A patient advocacy blog that references 50 individual patient stories is a powerful qualitative signal — but its reach is the blog's readership, not 50x the reach of each story. Similarly, an advocate with 100K Instagram followers posting about appointment scheduling friction does not mean 100K patients are affected. It means one advocate with a large platform is amplifying a signal. Treat the advocate as one source with high reach (their audience), not as a proxy for 100K independent reports.
-
-**When `engagement-views` is not available:**
-Use conservative platform-average estimates. For TikTok, assume 5,000 views for a health-related post unless evidence suggests otherwise. For Instagram, assume 2,000 views. For blogs, assume 500 unique visitors. These are deliberately low — it is better to underestimate social reach than to let viral noise inflate priority.
+**Attribution-limited signal:** market chatter with no named account (`conference-intel`, `analyst-note`) informs the *segment* estimate but is not itself a distinct account. Don't let it inflate reach as though each mention were a buyer.
 
 ### Impact
 
-**What it measures:** How much this theme affects users who experience it. This is about depth of impact per user, not breadth (breadth is Reach).
+**What it measures:** the strategic/revenue value of serving the need — a blend of revenue impact, strategic fit, and right-to-win. Depth, not breadth (breadth is Reach).
 
-**Scale:**
+| Score | Label | Indicators |
+|-------|-------|-----------|
+| 1 | Marginal | Nice-to-have. Marginal revenue, no strategic or competitive consequence. "It'd be a minor plus." |
+| 2 | Moderate | Meaningful revenue or competitive value; strengthens deals in motion; defensible right-to-win. "This would help us win/expand this account." |
+| 3 | Strategic | Unlocks or defends significant revenue, opens a segment, or is a clear differentiator we can win. Loss cedes ground to a competitor. "We lost the deal because we didn't have this." |
 
-| Score | Label | Behavioral Indicators |
-|-------|-------|-----------------------|
-| 1 | Minimal | Workaround exists and is known to users. Low frustration in quotes. Users mention it but move on. Does not drive support tickets, escalations, or churn. Typical language: "it's a bit annoying but I can work around it." |
-| 2 | Moderate | Significant friction. Users express frustration and may mention it unprompted in NPS or CSAT. Workarounds exist but are painful or time-consuming. Some churn risk for users with alternatives. Typical language: "this is really frustrating, I expected better." |
-| 3 | Massive | Blocks a core user task. Users cannot accomplish what they came to do without escalation or abandonment. Drives support volume, executive escalations, or measurable churn. Typical language: "I can't even [do the core thing]", "I'm switching to [competitor]." |
-
-**Rules for scoring Impact:**
-
-- Score based on the WORST affected users, not the average. If 80% of users experiencing the theme are minimally affected but 20% are blocked, score Impact 3 but note the distribution.
-- Use quotes as evidence. The language users choose is the strongest signal for impact severity.
-- Do not conflate Impact with Reach. A theme that massively impacts 50 users is Impact 3, Reach 50 — not Impact 1 because "it's only 50 people."
+**Rules:**
+- Score on the strategic stakes, evidenced by quotes (a blocked study, a named lost deal, a competitor comparison).
+- Do not conflate Impact with Reach. A theme that is strategic for 5 whale accounts is Impact 3, Reach 5 — not Impact 1 because "it's only 5 clients."
+- A win/loss quote ("we chose the competitor because they had X") is the strongest Impact-3 evidence in B2B.
 
 ### Confidence
 
-**What it measures:** How much you trust your estimates for Reach, Impact, and Effort. Confidence is a meta-score — it discounts the overall RICE score based on data quality.
+**What it measures:** how much you trust the signal behind the scores. B2B VoC is low-N, so the base is conservative.
 
-**Base rate:** 80% for themes with balanced signal. "Balanced" means:
-- Mentions from 2+ patient populations
-- Mentions from 2+ personas
-- Mentions from 2+ channels
-- Mentions distributed across 2+ weeks
-- 5+ total mentions
+**Base rate:** **70%** for a theme with first-hand signal from multiple distinct accounts across more than one channel, spread over time.
 
 **Adjustment rules (additive, applied to the base):**
 
 | Condition | Adjustment | Rationale |
 |-----------|------------|-----------|
-| Population concentration: >50% of mentions from one patient population | -20% | The theme might be population-specific, not universal |
-| Recency bias: >80% of mentions from the most recent week | -15% | The spike might be transient (outage, seasonal, one-time event) |
-| Channel skew: >70% of mentions from a single channel | -10% | Different channels surface different user segments; skew means incomplete picture |
-| Low sample: <5 total mentions | -20% | Small samples are unreliable; the theme may not be real |
-| Platform demographic bias: >70% of signal from unstructured channels | -10% | Social media audiences skew younger, more vocal, and less representative of the full patient population |
-| Viral amplification: engagement >10x median for the channel | -15% | Viral content attracts attention disproportionate to the underlying issue's prevalence |
-| Single-source amplification: >50% of signal from one post/thread | -20% | One viral post is one data point with amplified visibility, not independent corroboration |
+| Single-account concentration: >50% of mentions from one account (≥3 accounts present) | -20% | The theme may be one buyer's idiosyncrasy, not market demand |
+| Recency / single-deal-cycle: >50% from the latest period or one deal | -15% | The urgency may be the deal clock, not a durable shift |
+| Low account count: <3 distinct accounts | -20% | A handful of mentions from 1–2 accounts is 1–2 data points |
+| Sales-relay / optimism: mostly `sales-relay` / `source-firsthand:false` | -20% | Relayed "they'd buy if…" systematically overstates demand |
+| Persona imbalance: economic buyer absent (champion-only) | -10% | Technical enthusiasm is not purchase intent |
 
-**Stacking example (social-heavy theme):**
-- Base: 80%
-- Platform demographic bias (78% of mentions from TikTok and Instagram): -10% → 70%
-- Viral amplification (one TikTok has 45x median engagement): -15% → 55%
-- Single-source amplification (that TikTok accounts for 60% of all signal): -20% → 35%
-- Final confidence: 35% — theme is provisional, needs structured channel corroboration.
+**Floor:** 20%. Below 20%, flag "too uncertain to score" — report Kano but skip RICE ranking.
 
-Adjustments are additive. Apply each applicable penalty to the running total.
+**Integration with the bias-auditor:** each auditor flag maps to one of these reductions. Do not double-penalize the same underlying problem; reconcile the auditor flag with the matching adjustment.
 
-**Floor:** 20%. If confidence drops below 20% after all adjustments, flag the theme as "too uncertain to score." Report the Kano classification (which requires less data certainty) but skip RICE ranking. This theme needs more data before it can be prioritized.
+### Cross-Account Corroboration (the positive signal)
 
-**Integration with bias auditor:** The bias auditor may flag additional concerns not captured by the standard adjustments. When a bias audit flag exists for a theme, apply an additional confidence reduction (magnitude depends on the flag severity — typically -10% to -20%). Document the source of the reduction.
+In B2B, the antidote to single-account and relay bias is **the same ask arriving first-hand from structurally independent accounts.** That convergence is the strongest confidence booster.
 
-### Cross-Channel Corroboration
+- First-hand from 3+ distinct accounts: **+10%**
+- …spanning 2+ channel tiers (e.g., client-call + RFP + conference-intel): **+15%**
+- Win/loss signal present (a lost/churned account corroborates): **+5%**
+- Cap: 95%. Boosts apply AFTER negative adjustments.
 
-**Why corroboration matters:** Confidence adjustments primarily penalize data quality problems — concentration, recency, skew. But there is a positive signal that should also influence confidence: when the same theme appears independently in structurally different channel types. A patient calling a support line about appointment scheduling friction is a structurally independent signal from a TikTok user posting about it, which is structurally independent from an NPS respondent flagging it. These are different people, using different channels, with different motivations to report — and they converged on the same theme. That convergence is meaningful.
+Channel tiers:
+- **Structured:** client-call, discovery, sales-call, win-loss
+- **Semi-structured:** rfp, survey, ticket
+- **Unstructured:** conference-intel, sales-relay, analyst-note
 
-Channel tiers for corroboration purposes:
-- **Structured:** patient-call, physician-call, sales-call (1:1 conversations with identified users)
-- **Semi-structured:** nps, ticket, interview (solicited feedback with some structure)
-- **Unstructured:** tiktok, instagram, patient-advocacy-blog (unsolicited, public, engagement-driven)
+### Effort (data feasibility, not engineering sprints)
 
-**How the boost works:**
-- Theme appears in 2+ channel tiers: **+10%** confidence boost
-- Theme appears in all 3 channel tiers: **+15%** confidence boost
-- Cap: confidence cannot exceed 95% after corroboration boosts
-- Boosts are applied AFTER all negative adjustments
+**What it measures:** the work to build the *data capability* — acquisition, curation, linkage, and clinical-informatics validation.
 
-**Worked example — THM-002: "Appointment scheduling friction"**
-- Signal sources: 4 patient-call mentions + 2 physician-call mentions (structured), 3 Instagram posts from different users (unstructured)
-- Channel tiers represented: structured (patient-call, physician-call) + unstructured (instagram) = 2 tiers
-- Base confidence: 80%
-- No negative adjustments apply (mentions spread across populations, no recency bias, no single channel >70%, adequate sample size of 9)
-- Corroboration boost: 2 tiers → +10%
-- Final confidence: 80% + 10% = 90%
-- Rationale: patients are independently calling in about the same scheduling friction that Instagram users are posting about. These are structurally independent confirmations of the same problem.
+| Score | Label | Description |
+|-------|-------|-------------|
+| 1 | Trivial | Already licensed / in-corpus; minor curation or documentation. |
+| 2 | Small | Existing data; moderate curation or a straightforward derived variable. |
+| 3 | Medium | New data partner OR non-trivial linkage to existing assets; standard informatics validation. |
+| 4 | Large | New data acquisition + complex patient-level linkage across sources; significant informatics validation. |
+| 5 | Major | Net-new source with regulatory/compliance lift, novel linkage, and heavy validation. |
 
-**Counter-example — why 3-tier corroboration is rare and valuable:**
-If THM-002 also had 2 NPS respondents flagging scheduling friction (semi-structured), that would be all 3 tiers: structured (calls) + semi-structured (NPS) + unstructured (Instagram). The boost would be +15% instead of +10%, capping at 95%. Three-tier corroboration is strong evidence that the theme is real, broadly experienced, and not an artifact of any single channel's biases.
-
-### Effort
-
-**What it measures:** The estimated work required to address the theme. This is a rough estimate based on the nature of the problem, not a detailed engineering estimate.
-
-**Scale:**
-
-| Score | Label | Description | Examples |
-|-------|-------|-------------|----------|
-| 1 | Trivial | Config change, copy update, feature flag toggle. Less than 1 day. | Fix a typo in medication descriptions, enable an existing feature for a new patient population, update an error message. |
-| 2 | Small | Small, well-scoped feature. 1-2 weeks. No architectural changes. | Add a filter to an existing list view, create a new notification type using existing infrastructure, add a field to an existing form. |
-| 3 | Medium | Medium feature requiring design and/or API changes. 1 sprint. | Build a new dashboard view, add a new integration endpoint, redesign a multi-step flow. |
-| 4 | Large | Large feature spanning multiple teams or systems. Multi-sprint. | Build a new search experience, implement real-time notifications across platforms, add a new data pipeline. |
-| 5 | Major | Major initiative with organizational implications. Quarter or more. | Platform migration, new product line, regulatory-driven architecture overhaul, new infrastructure layer. |
-
-**Rules for scoring Effort:**
-
-- When in doubt, round up. Underestimating effort inflates RICE scores and creates false urgency.
-- Consider the full scope: design, engineering, QA, documentation, rollout. A feature that is "2 weeks of coding" but requires 3 weeks of design and 2 weeks of QA is Effort 4, not Effort 2.
-- If the theme maps to multiple possible solutions with different effort levels, score the most likely solution path and note the alternatives.
+**Rules:**
+- When in doubt, round up. Effort is the denominator — underestimating inflates RICE.
+- Consider the full data lifecycle: sourcing/licensing, de-identification, linkage, QC, documentation, ongoing refresh.
+- *(Future: a `data-feasibility` skill will feed this estimate.)*
 
 ## Worked Example: THM-001
 
-**Theme:** "Medication side effect information missing before treatment start"
-**Total mentions:** 23
-**Segment distribution:** Cardiology patients (12), Primary care patients (8), Oncology patients (3). Personas: patient (16), physician (4), caregiver (3). Channels: patient-call (8), physician-call (4), tiktok (5), instagram (3), NPS (3).
+**Theme:** "Mortality / death-index linkage gap blocks oncology survival analysis"
+**Total mentions:** 9 · **Distinct accounts:** 4 · **win_loss_present:** true
+**Segment distribution:** accounts — Northwind Bio (whale, 3), Cprime Therapeutics (strategic, 2), Halden Labs (strategic, 2), Estuary Bio (mid, 1, lost deal), + 1 attribution-limited conference mention. Personas: rwe-scientist (4), data-buyer (3), medical-affairs (1), unknown (1). Channels: client-call (3), discovery (2), rfp (1), win-loss (2), conference-intel (1). Source: first-hand 8, relay 0.
 
-### Kano Classification (from Pass 1)
-**basic** — Patients express anger at not knowing medication side effects before starting treatment. The language is complaint-oriented ("why didn't anyone tell me this could happen?") and references binary absence ("there's no information anywhere in the app"). Side effect transparency before treatment initiation is a baseline expectation for any patient-facing health platform.
+### Kano Classification (Pass 1)
+**basic** — Clients treat survival/overall-survival endpoints as table stakes for oncology RWE. Language is blocker-framed ("we can't run the OS analysis without a reliable death date") and references competitor benchmarks ("the other vendor links the death index"). Absence kills the use case.
 
 ### RICE Scoring (Pass 2)
 
-**Reach: 3,200**
-- Cardiology patients: 15,000 total patients, theme affects patients starting new medications (~25% based on prescription data) = 3,750
-- Primary care patients: 8,000 total patients, ~25% = 2,000
-- Oncology patients: 2,000 total patients, ~25% = 500
-- Total population in affected segment: 6,250
-- But not all patients starting medications experience the information gap. Based on mention rate and silent majority (5x), estimate ~50% of segment = 3,125, round to 3,200.
-- Note on social media reach: 5 TikTok mentions had combined 120,000 views. Using 2% engagement-to-affected ratio = 2,400 potentially affected viewers. However, this overlaps with the population-based estimate above (TikTok viewers are drawn from the same patient population). Use the population-based estimate as the primary reach number; the social media signal corroborates but does not add to reach.
+**Reach: 30 (clients/studies)**
+- Observed: 4 distinct accounts raising it first-hand across the oncology-RWE segment.
+- Generalization: an `analyst-note` input sizes the oncology-RWE buyer segment that needs survival endpoints at ~30 comparable buyers. The 4 observed accounts plus a lost deal indicate the segment is real.
+- Basis cited; attribution-limited conference mention supports the segment estimate but is not counted as a 5th account.
 
-**Impact: 3**
-- Blocks a core task: patients cannot make informed treatment decisions without side effect information
-- Drives escalations: 12 of 23 mentions came through patient-call and physician-call (active support-seeking behavior)
-- Churn signal: 2 quotes explicitly reference switching providers
-- Quote evidence: "I started the medication and had terrible side effects nobody warned me about — I'm finding a new doctor" — harm from information gap leading to provider switching
-- Social corroboration: TikTok posts show patients filming their side effect experiences, language is "nobody told me this would happen" — consistent with structured channel signal
+**Impact: 3 (strategic)**
+- Blocks a core HEOR/RWE use case (survival analysis), named explicitly in a **lost deal** (Estuary Bio chose a competitor with death-index linkage) → direct right-to-win evidence.
+- Strategic to the oncology-data push; defends and opens revenue in the segment.
 
-**Confidence: 80%**
-- Base: 80%
-- Population concentration: Cardiology patients = 52% of mentions → -20% adjustment → 60%
-- No recency bias (mentions span 6 weeks)
-- No channel skew (patient-call 35%, tiktok 22%, physician-call 17%, instagram 13%, NPS 13% — no channel >70%)
-- Sample size adequate (23 mentions, well above 5)
-- No platform demographic bias (unstructured channels = 35% of signal, below 70% threshold)
-- Cross-channel corroboration: structured (patient-call, physician-call) + unstructured (tiktok, instagram) + semi-structured (NPS) = 3 tiers → +15% boost → 75%
-- Wait — re-check: 52% is barely over the 50% threshold for population concentration. The adjustment is warranted but the concentration is marginal.
-- Per the spec, THM-001 scores Confidence 80%. This implies the scorer applied the -20% population concentration penalty but then received the +15% three-tier corroboration boost, plus a +5% rounding adjustment for the marginal concentration. For this worked example, we follow the spec: **Confidence: 80%**.
+**Confidence: 90%**
+- Base: 70%
+- No single-account concentration (top account = 3/9 = 33%, <50%), no recency skew (spread over the quarter), 4 distinct accounts (≥3), zero relay, economic buyer present (data-buyer ×3) → no negative adjustments.
+- Corroboration: first-hand across 3 channel tiers (structured client-call/discovery/win-loss + semi rfp + unstructured conference) → **+15%**; win/loss present → **+5%** → 70 + 20 = **90%**.
 
-**Effort: 2**
-- Solution: Surface medication side effect information in the patient app before treatment start. Requires integration with existing medication database (already available), new UI component (small), and QA across patient populations.
-- Estimated: 1-2 weeks. Well-scoped, no architectural changes.
+**Effort: 4 (large)**
+- Requires acquiring a death-index/mortality source, patient-level linkage to the claims/EHR spine, and clinical-informatics validation of date accuracy. Multi-quarter data lift, no architectural blocker but real acquisition + linkage work.
 
-**RICE Score:**
+**RICE:**
 ```
-(3200 * 3 * 0.80) / 2 / 8 = 7680 / 2 / 8 = 3840 / 8 = 480
+(30 * 3 * 0.90) / 4 = 81 / 4 = 20.3
 ```
 
-Note: The spec lists the score as 847 for THM-001. Score differences between runs are expected when reach estimates, impact assessments, or confidence calculations are adjusted based on updated data or different estimation approaches. The important thing is that the formula is applied consistently and the rationale is documented. If the spec's reach, impact, confidence, and effort values produce 847, work backward:
-
+**RICE$ (revenue-weighted):**
 ```
-847 = (Reach * Impact * Confidence) / Effort / 8
-847 * 8 * 2 = Reach * Impact * Confidence
-13552 = Reach * 3 * 0.80
-13552 = Reach * 2.4
-Reach = 5647
+RevenueReach = whale(4) + strategic(3) + strategic(3) + mid(2) = 12
+(12 * 3 * 0.90) / 4 = 32.4 / 4 = 8.1
 ```
 
-This is plausible if the reach estimation uses different population assumptions or a higher silent-majority multiplier. The methodology is the same; the inputs drive the output. **Always show your math so discrepancies can be traced to their source.**
+**The revenue-weighting insight:** suppose a faster-delivery theme has Reach 50 (raised by many mid/small accounts) and the same Impact/Confidence/Effort → higher plain RICE. But its RevenueReach is dominated by small accounts, so its RICE$ is *lower* than THM-001's. By client count, faster delivery wins; by dollars at stake, the mortality linkage wins. **Show the council both** — that disagreement is the decision.
 
 ## Common Pitfalls
 
-### Pitfall 1: Double-Counting Reach Across Overlapping Segments
+### Pitfall 1: Confusing observed accounts with segment reach
+Four accounts raised it; the segment is ~30. Reach is the segment estimate (with the 4 as evidence), not 4 + 30. Don't add observed accounts to the segment they belong to.
+**Fix:** estimate the comparable-buyer segment, cite the observed accounts as proof it's real.
 
-If a theme affects "Medicare patients" and "cardiology patients," and the cardiology population includes Medicare patients, those users appear in both segments. Sum non-overlapping populations or use the largest enclosing segment, not the union of all segments.
+### Pitfall 2: Mistaking mention volume / one loud whale for demand
+A whale account that mentions a theme ten times is one data point with a big voice. Ten mentions ≠ ten buyers.
+**Fix:** score Reach on distinct accounts + segment, not mention count; let single-account concentration and the RICE$ split surface the distortion.
 
-**Fix:** Define non-overlapping segments first (by patient population), then estimate the affected percentage within each population.
+### Pitfall 3: Trusting relayed optimism
+"Sales says three prospects would sign if we had X." Relayed asks are optimism-prone.
+**Fix:** apply the −20% sales-relay penalty; require first-hand confirmation before the theme outranks first-hand demand.
 
-### Pitfall 2: Inflating Impact for Loud-but-Small Themes
+### Pitfall 4: Sandbagging the data-effort estimate
+Effort is the denominator and, for data products, hides in licensing, linkage, and informatics validation — not code.
+**Fix:** estimate the full data lifecycle; when uncertain, round up.
 
-A theme with 5 mentions but extreme emotional intensity (all quotes are furious) can score Impact 3. If those 5 mentions all come from the same patient population, the Reach is small and the Confidence takes a -20% hit for population concentration and a -20% hit for low sample. The RICE formula self-corrects through these other components — do not inflate Impact to compensate for low reach. Impact measures per-user severity, not total importance.
-
-**Fix:** Score Impact strictly based on behavioral indicators (workaround exists? blocks core task? drives churn?) and let Reach and Confidence do their jobs.
-
-### Pitfall 3: Sandbagging Effort Estimates
-
-Effort appears in the denominator. Underestimating effort inflates the RICE score. This is the most common way RICE gets gamed, intentionally or not.
-
-**Fix:** When estimating effort, think about the FULL lifecycle — design, engineering, QA, documentation, rollout, and support for the new feature. If you are uncertain, round up, not down.
-
-### Pitfall 4: Treating RICE Scores as Absolute
-
-A RICE score is a structured argument, not a verdict. The score's value is in making assumptions explicit (this is how many users we think are affected, this is how much we think it impacts them, this is how confident we are). If those assumptions change, the score changes.
-
-**Fix:** Always present scores with their rationale. When two themes score within 20% of each other, treat them as equivalent priority and let qualitative judgment break the tie.
-
-### Pitfall 5: Ignoring Confidence
-
-Teams often look at the final RICE score without examining Confidence. A score of 500 at 80% confidence is a very different signal than 500 at 30% confidence. The latter means "we think this might be important but we're not sure."
-
-**Fix:** Always flag themes where Confidence is below 50%. Consider these "provisional" scores that need more data before they should influence roadmap decisions.
+### Pitfall 5: Treating RICE as a verdict / ignoring Confidence
+A RICE of 20 at 90% confidence is a different signal than 20 at 30%. And RICE vs RICE$ disagreements are information, not noise.
+**Fix:** always present scores with rationale, both rankings, and a flag when Confidence < 50%. When two themes are within ~20%, let judgment break the tie.

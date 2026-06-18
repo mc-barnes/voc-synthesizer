@@ -1,18 +1,16 @@
 ---
 type: input
-channel:                            # REQUIRED: patient-call | physician-call | sales-call | nps | ticket | interview | tiktok | instagram | patient-advocacy-blog
-persona:                            # REQUIRED: patient | caregiver | physician | advocate | sales-prospect
+channel:                            # REQUIRED: client-call | discovery | sales-call | win-loss | rfp | survey | ticket | conference-intel | sales-relay | analyst-note
+persona:                            # REQUIRED: heor-researcher | rwe-scientist | data-buyer | data-science-champion | medical-affairs | unknown
 date:                               # REQUIRED: YYYY-MM-DD — when the interaction occurred
-client: ""                          # OPTIONAL: Organization name (for B2B contexts or bias auditing)
-attribution-level:                  # OPTIONAL: identified | semi-anonymous | anonymous
-source-url: ""                      # OPTIONAL: URL of the social post, blog, or original source
-source-post-id: ""                  # OPTIONAL: Platform-specific post ID (for tracking amplification)
-engagement-views:                   # OPTIONAL: View count on source post (social/unstructured channels)
-engagement-comments:                # OPTIONAL: Comment count on source post
-engagement-shares:                  # OPTIONAL: Share/repost count on source post
-segment: ""                         # OPTIONAL: Population segment, condition, or region
+account: ""                         # OPTIONAL: (synthetic/stable) account alias — drives single-account concentration + revenue-weighting. Omit for attribution-limited market signal.
+arr-context:                        # OPTIONAL: whale | strategic | mid | small — relative account size for the revenue-weighted view
+source-firsthand:                   # OPTIONAL: true | false — first-hand client signal vs. second-hand sales-relay. Set false for sales-relay.
+attribution-level:                  # OPTIONAL: named | semi-anonymous | anonymous (attribution-limited)
+segment: ""                         # OPTIONAL: therapeutic area / data domain / buyer segment (e.g., "oncology RWE")
 severity-hint:                      # OPTIONAL: low | medium | high | critical — submitter's severity estimate
-source-id: ""                       # OPTIONAL: External system ID (e.g., ZEN-12345, SF-67890)
+source-id: ""                       # OPTIONAL: external CRM/RFP/case ID (e.g., SF-67890)
+source-url: ""                      # OPTIONAL: URL for an analyst note or public conference write-up
 processed: false                    # Set to true after Theme Extractor processes this input
 ---
 
@@ -20,16 +18,16 @@ processed: false                    # Set to true after Theme Extractor processe
 
 <!-- Delete this template text after filling in. -->
 <!-- File naming convention: {channel}-{date}-{nnn}.md -->
-<!-- Example: patient-call-2026-04-15-001.md, tiktok-2026-04-20-001.md -->
+<!-- Example: client-call-2026-05-12-001.md, rfp-2026-05-20-001.md -->
 
-[Raw transcript / feedback text here. Can include speaker labels, timestamps, etc.]
+[Raw transcript / feedback text here. Speaker labels for calls; preserve structure for RFPs / surveys / tickets.]
 
 <!-- Notes:
   - Required fields: type, channel, persona, date
-  - Client is optional — omit for anonymous social media inputs
-  - For social media inputs: set attribution-level, source-url, and engagement fields
-  - For blog posts: set attribution-level and source-url
-  - The theme-extractor agent reads frontmatter to build segment distributions
+  - account: use a synthetic/stable alias — real client names never go in the body (the transcript-cleaner redacts them). Omit for conference-intel / analyst-note.
+  - source-firsthand: false for sales-relay or any second-hand ask
+  - persona is the underlying CLIENT role; relay/market voice = unknown
+  - The theme-extractor reads frontmatter to build the account / arr / source rollups the bias-auditor needs
   - Keep the original text intact — do not summarize or editorialize
-  - If this came from the transcript-cleaner skill, PII should already be redacted
+  - If this came from the transcript-cleaner skill, PII and client names should already be redacted
 -->

@@ -1,387 +1,188 @@
-# Theme Registry — Source of Truth
+# Theme Registry — Source of Truth (EXAMPLE)
 # Updated by: theme-extractor agent
-# Last updated: 2026-05-02
+# Last updated: 2026-05-27 (example panel run)
+# Domain: rwd-life-science-data-products
 #
-# Schema:
-#   next_id: integer — next available theme ID number
-#   themes: map of THM-nnn keys, each containing:
-#     canonical_name: string — primary theme name
-#     aliases: list of string — alternative phrasings
-#     status: active | merged | split | retired
-#     first_seen: date (YYYY-MM-DD)
-#     kano_class: basic | performance | delighter | indifferent | null
-#     rice_score: number | null
-#     rice_components:
-#       reach: number | null
-#       impact: number (1-3) | null
-#       confidence: number (0-100%) | null
-#       effort: number (1-5) | null
-#     weekly_counts: map of ISO week (YYYY-Wnn) to mention count
-#     total_mentions: integer
-#     linked_quotes: list (max 10) of {input, line, text}
-#     segment_distribution:
-#       by_persona: map of persona to count
-#       by_channel: map of channel to count
-#       by_channel_tier: map of tier to count
-#       by_source_post: map of source-post-id to count (for social themes)
-#     merged_from: list of THM-nnn IDs (if this absorbed others)
-#     split_from: THM-nnn | null (if split from another)
-#     related_themes: list of THM-nnn IDs
-#
-# Rules:
-#   - IDs are sequential and NEVER reused
-#   - Merges: keep lower ID active, set higher to merged
-#   - Splits: keep original as split, create new IDs
-#   - weekly_counts uses ISO 8601 week numbers
-#   - linked_quotes capped at 10; prefer diversity across personas/channels
+# Schema + rules are documented in the live header at /themes/_registry.yaml.
+# This is the EXAMPLE registry produced by running the panel on examples/inputs/.
+# Where total_mentions > sum(by_account), the difference is attribution-limited
+# market signal (conference-intel / analyst-note) — not counted as a distinct account.
 
 next_id: 8
 
 themes:
   THM-001:
-    canonical_name: "Medication side effect anxiety"
-    aliases:
-      - "side effect information gap"
-      - "medication side effects not explained"
-      - "informed consent failure"
-      - "side effect fear from social media"
+    canonical_name: "Mortality / death-index linkage gap"
+    aliases: ["death-index linkage", "survival/mortality data", "overall-survival blocker"]
     status: active
-    first_seen: 2026-03-30
+    first_seen: 2026-05-12
     kano_class: basic
-    rice_score: 750
-    rice_components:
-      reach: 8000
-      impact: 3
-      confidence: 50
-      effort: 2
-    weekly_counts:
-      2026-W14: 1
-      2026-W17: 6
-    total_mentions: 7
+    rice_score: 20            # RICE$ (revenue-weighted) = 8.1 — see THM-001.md
+    rice_components: {reach: 30, impact: 3, confidence: 90, effort: 4}
+    weekly_counts: {"2026-W20": 3, "2026-W21": 2}
+    total_mentions: 5
+    distinct_accounts: 4
+    win_loss_present: true
     linked_quotes:
-      - input: examples/inputs/patient-call-2026-03-30-001.md
-        line: 29
-        text: "No, that's the thing. The doctor spent maybe three minutes with me, wrote the script, and said 'take this once a day.' Nobody mentioned anything about side effects."
-      - input: examples/inputs/tiktok-2026-04-21-001.md
-        line: 19
-        text: "omg i just watched this and now im literally terrified to take my meds tomorrow?? nobody told me this could happen"
-      - input: examples/inputs/tiktok-2026-04-21-002.md
-        line: 19
-        text: "THIS HAPPENED TO ME. i had the exact same reaction — dizziness, nausea, couldn't get out of bed for 3 days. my doctor acted like it was no big deal when i called."
-      - input: examples/inputs/tiktok-2026-04-22-002.md
-        line: 19
-        text: "my mom had these side effects for WEEKS before we figured out it was her new medication. she's 74 and couldn't even describe what was wrong."
-      - input: examples/inputs/tiktok-2026-04-23-001.md
-        line: 19
-        text: "the part that gets me is NO ONE warned me. not the doctor, not the pharmacist. i found out about these side effects from tiktok not my healthcare provider."
-      - input: examples/inputs/instagram-2026-04-24-001.md
-        line: 19
-        text: "Saw that TikTok going around about medication side effects and felt so seen. I've been dealing with fatigue and stomach issues for months and my doctor kept saying 'that's unusual' and brushing it off."
+      - {input: "examples/inputs/client-call-2026-05-12-001.md", line: 11, text: "the blocker is mortality. We need a reliable, patient-level death date linked across the cohort"}
+      - {input: "examples/inputs/win-loss-2026-05-18-001.md", line: 15, text: "it came down to mortality data. Your competitor had a death-index linkage we could validate; you didn't"}
+      - {input: "examples/inputs/discovery-2026-05-13-001.md", line: 11, text: "Without a validated death/mortality linkage we can't build the comparative-effectiveness story"}
     segment_distribution:
-      by_persona:
-        patient: 6
-        caregiver: 1
-      by_channel:
-        tiktok: 5
-        instagram: 1
-        patient-call: 1
-      by_channel_tier:
-        structured: 1
-        unstructured: 6
-      by_source_post:
-        tiktok-viral-sideeffects-001: 5
+      by_account: {"Northwind Bio": 1, "Cprime Therapeutics": 1, "Halden Labs": 1, "Estuary Bio": 1}   # +1 attribution-limited (conference-intel)
+      by_arr_context: {whale: 1, strategic: 2, mid: 1}
+      by_persona: {rwe-scientist: 1, heor-researcher: 1, data-buyer: 2, unknown: 1}
+      by_channel: {client-call: 1, discovery: 1, rfp: 1, win-loss: 1, conference-intel: 1}
+      by_source: {firsthand: 5, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-007
+    related_themes: ["THM-007", "THM-002"]
 
   THM-002:
-    canonical_name: "Appointment scheduling friction"
-    aliases:
-      - "scheduling system broken"
-      - "patient portal scheduling errors"
-      - "appointment rescheduling difficulty"
-      - "online booking failures"
+    canonical_name: "Oncology EHR depth expansion"
+    aliases: ["deeper oncology EHR", "staging/biomarker fields", "EHR data expansion"]
     status: active
-    first_seen: 2026-04-02
+    first_seen: 2026-05-14
     kano_class: performance
-    rice_score: 675
-    rice_components:
-      reach: 6000
-      impact: 3
-      confidence: 90
-      effort: 3
-    weekly_counts:
-      2026-W14: 1
-      2026-W15: 3
-      2026-W16: 1
-      2026-W17: 1
-    total_mentions: 6
+    rice_score: 5             # RICE$ = 1.75 — thin + bet-aligned; see THM-002.md
+    rice_components: {reach: 20, impact: 2, confidence: 50, effort: 4}
+    weekly_counts: {"2026-W20": 1, "2026-W21": 2}
+    total_mentions: 3
+    distinct_accounts: 2
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/patient-call-2026-04-02-001.md
-        line: 37
-        text: "I'm not blaming you personally, but this system is broken. The app doesn't work, the phone doesn't work, and when I finally get through, there's nothing available. Something has to change."
-      - input: examples/inputs/patient-call-2026-04-10-001.md
-        line: 29
-        text: "I used PTO for this. I can't keep burning vacation days on appointments that get cancelled the day before."
-      - input: examples/inputs/instagram-2026-04-08-001.md
-        line: 19
-        text: "I spent 45 minutes on hold today trying to reschedule a follow-up that THEY cancelled on me last week. Then when I finally got through, the earliest available was 6 weeks out."
-      - input: examples/inputs/sales-call-2026-04-09-001.md
-        line: 27
-        text: "We invested in a patient portal specifically to reduce call volume. Instead, we get calls from frustrated patients who tried the portal first and failed. It's worse than not having one."
-      - input: examples/inputs/ticket-2026-04-22-001.md
-        line: 26
-        text: "I tried to schedule a follow-up appointment through the patient portal three times today. Each time I select a date and time, click 'Confirm Appointment,' and get a spinning wheel for about 30 seconds before an error message."
-      - input: examples/inputs/sales-call-2026-04-19-001.md
-        line: 33
-        text: "Patients shouldn't have to use a different portal or phone number to book a virtual visit. It should be one experience."
+      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 13, text: "We're also pushing deeper into oncology EHR — richer staging, biomarkers, and treatment detail"}
+      - {input: "examples/inputs/client-call-2026-05-20-002.md", line: 12, text: "That EHR-depth expansion is exactly the direction we want you to go"}
     segment_distribution:
-      by_persona:
-        patient: 4
-        sales-prospect: 2
-      by_channel:
-        patient-call: 2
-        instagram: 1
-        sales-call: 2
-        ticket: 1
-      by_channel_tier:
-        structured: 4
-        semi-structured: 1
-        unstructured: 1
+      by_account: {"Cprime Therapeutics": 1, "Northwind Bio": 1}   # +1 attribution-limited (analyst-note)
+      by_arr_context: {strategic: 1, whale: 1}
+      by_persona: {medical-affairs: 1, rwe-scientist: 1, unknown: 1}
+      by_channel: {client-call: 2, analyst-note: 1}
+      by_source: {firsthand: 3, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-005
+    related_themes: ["THM-001"]
 
   THM-003:
-    canonical_name: "Insurance pre-authorization delays"
-    aliases:
-      - "prior auth delays"
-      - "pre-auth treatment delays"
-      - "insurance approval wait times"
-      - "authorization bureaucracy"
+    canonical_name: "Faster monthly data delivery"
+    aliases: ["delivery latency", "refresh lag", "monthly refresh speed"]
     status: active
-    first_seen: 2026-04-07
-    kano_class: basic
-    rice_score: 338
-    rice_components:
-      reach: 4000
-      impact: 3
-      confidence: 90
-      effort: 4
-    weekly_counts:
-      2026-W15: 1
-      2026-W16: 4
-    total_mentions: 5
+    first_seen: 2026-05-22
+    kano_class: performance
+    rice_score: 17            # RICE$ = 1.73 — high client breadth, all small/mid accounts; see THM-003.md
+    rice_components: {reach: 40, impact: 2, confidence: 65, effort: 3}
+    weekly_counts: {"2026-W21": 1, "2026-W22": 3}
+    total_mentions: 4
+    distinct_accounts: 3
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/physician-call-2026-04-07-001.md
-        line: 23
-        text: "This is a straightforward imaging request for a clinical finding that any orthopedist would order on. There is no ambiguity. The patient has pain, limited range of motion, and a positive Neer's test. Yet we're sitting here two weeks later waiting for a non-clinician at the insurance company to rubber-stamp what I already know is necessary."
-      - input: examples/inputs/instagram-2026-04-17-001.md
-        line: 19
-        text: "Update on my treatment timeline: it's been 19 days since my doctor ordered the imaging I need. Insurance is still 'reviewing' the pre-authorization."
-      - input: examples/inputs/patient-advocacy-blog-2026-04-15-001.md
-        line: 21
-        text: "In our latest report, caregivers spent an average of 4.2 hours per week on insurance-related phone calls and paperwork. For those managing complex care plans involving multiple specialists, that number climbed to nearly 8 hours."
-      - input: examples/inputs/instagram-2026-04-14-001.md
-        line: 21
-        text: "Last Tuesday I broke down in the pharmacy parking lot because they said his prescription needed a new pre-auth and it would take 5-7 business days. He's in pain NOW. Not in 5-7 business days."
-      - input: examples/inputs/physician-call-2026-04-18-001.md
-        line: 29
-        text: "The prior auth delays compound this — even when patients are willing to proceed, the insurance process adds weeks of uncertainty that further erodes their confidence."
+      - {input: "examples/inputs/survey-2026-05-26-001.md", line: 13, text: "Get the monthly data to us faster. The six-week lag means every analysis we run is out of date before we finish it"}
+      - {input: "examples/inputs/ticket-2026-05-27-001.md", line: 14, text: "a six-week lag again. Our quarterly readouts depend on current data and we keep slipping"}
     segment_distribution:
-      by_persona:
-        physician: 2
-        patient: 1
-        caregiver: 1
-        advocate: 1
-      by_channel:
-        physician-call: 2
-        instagram: 2
-        patient-advocacy-blog: 1
-      by_channel_tier:
-        structured: 2
-        unstructured: 3
+      by_account: {"Vantor Pharma": 2, "Meridian Oncology": 1, "Kestrel Therapeutics": 1}
+      by_arr_context: {mid: 2, small: 2}
+      by_persona: {rwe-scientist: 1, heor-researcher: 1, data-science-champion: 1, data-buyer: 1}
+      by_channel: {discovery: 1, survey: 1, ticket: 1, client-call: 1}
+      by_source: {firsthand: 4, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-004
-      - THM-006
+    related_themes: []
 
   THM-004:
-    canonical_name: "Caregiver burnout / support gap"
-    aliases:
-      - "caregiver support missing"
-      - "family caregiver exhaustion"
-      - "caregiver isolation"
-      - "invisible labor of caregiving"
+    canonical_name: "Specialty-pharmacy dispensing linkage"
+    aliases: ["specialty pharmacy linkage", "therapy capture gap"]
     status: active
-    first_seen: 2026-04-05
-    kano_class: performance
-    rice_score: 50
-    rice_components:
-      reach: 2000
-      impact: 2
-      confidence: 40
-      effort: 4
-    weekly_counts:
-      2026-W14: 1
-      2026-W16: 2
-    total_mentions: 3
+    first_seen: 2026-05-12
+    kano_class: basic
+    rice_score: 3             # RICE$ = 3.4 — whale-driven; ranks higher revenue-weighted than by client count; see THM-004.md
+    rice_components: {reach: 8, impact: 3, confidence: 50, effort: 4}
+    weekly_counts: {"2026-W20": 2, "2026-W21": 4}
+    total_mentions: 6
+    distinct_accounts: 3
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/patient-advocacy-blog-2026-04-05-001.md
-        line: 19
-        text: "At CaregiverVoices, we hear from hundreds of family caregivers every month. The stories are heartbreaking in their consistency: exhaustion, isolation, financial strain, and a healthcare system that treats them as invisible labor."
-      - input: examples/inputs/patient-advocacy-blog-2026-04-15-001.md
-        line: 23
-        text: "When caregivers are forced to become full-time insurance navigators, they have less time for actual caregiving, less time for their own health, and less emotional bandwidth to cope."
-      - input: examples/inputs/instagram-2026-04-14-001.md
-        line: 19
-        text: "I haven't posted in a while because honestly I've been drowning. Managing my dad's appointments, medications, insurance calls, and trying to keep my own life together. Nobody prepares you for how lonely this is."
+      - {input: "examples/inputs/client-call-2026-05-21-001.md", line: 11, text: "the specialty-pharmacy linkage gap is the single biggest hole"}
+      - {input: "examples/inputs/discovery-2026-05-22-001.md", line: 11, text: "specialty-pharmacy linkage — we have the same therapy-capture gap everyone has"}
     segment_distribution:
-      by_persona:
-        advocate: 2
-        caregiver: 1
-      by_channel:
-        patient-advocacy-blog: 2
-        instagram: 1
-      by_channel_tier:
-        unstructured: 3
+      by_account: {"Northwind Bio": 4, "Halden Labs": 1, "Vantor Pharma": 1}
+      by_arr_context: {whale: 4, strategic: 1, mid: 1}
+      by_persona: {rwe-scientist: 4, data-science-champion: 1, data-buyer: 1}
+      by_channel: {client-call: 4, rfp: 1, discovery: 1}
+      by_source: {firsthand: 6, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-003
+    related_themes: []
 
   THM-005:
-    canonical_name: "Telehealth quality concerns"
-    aliases:
-      - "telehealth connection problems"
-      - "virtual visit quality"
-      - "telehealth platform reliability"
-      - "video visit audio issues"
+    canonical_name: "Lab-value completeness & history"
+    aliases: ["deeper lab values", "lab history depth"]
     status: active
-    first_seen: 2026-04-19
+    first_seen: 2026-05-19
     kano_class: performance
-    rice_score: 150
-    rice_components:
-      reach: 3000
-      impact: 2
-      confidence: 60
-      effort: 3
-    weekly_counts:
-      2026-W16: 1
-      2026-W17: 2
-    total_mentions: 3
+    rice_score: null          # not scored — <3 mentions (insufficient data)
+    rice_components: {reach: null, impact: null, confidence: null, effort: null}
+    weekly_counts: {"2026-W21": 1, "2026-W22": 1}
+    total_mentions: 2
+    distinct_accounts: 2
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/patient-call-2026-04-21-001.md
-        line: 29
-        text: "I waited in the virtual waiting room for 40 minutes for a seven-minute visit where half the audio was garbled."
-      - input: examples/inputs/physician-call-2026-04-22-001.md
-        line: 22
-        text: "I had four telehealth visits today and two of them had audio/video issues severe enough that I couldn't confidently assess the patient."
-      - input: examples/inputs/sales-call-2026-04-19-001.md
-        line: 27
-        text: "Our current platform drops connections mid-visit at a rate we find unacceptable. Patients lose confidence in telehealth when they can't maintain a stable video call."
+      - {input: "examples/inputs/sales-relay-2026-05-19-001.md", line: 11, text: "they'd sign this quarter if we had deeper lab-value history"}
+      - {input: "examples/inputs/sales-relay-2026-05-26-002.md", line: 11, text: "they want more complete lab values with longer history ... we haven't validated that directly with their science team"}
     segment_distribution:
-      by_persona:
-        patient: 1
-        physician: 1
-        sales-prospect: 1
-      by_channel:
-        patient-call: 1
-        physician-call: 1
-        sales-call: 1
-      by_channel_tier:
-        structured: 3
+      by_account: {"Sable Biosciences": 1, "Meridian Oncology": 1}
+      by_arr_context: {small: 2}
+      by_persona: {unknown: 2}
+      by_channel: {sales-relay: 2}
+      by_source: {firsthand: 0, sales-relay: 2}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-002
+    related_themes: []
 
   THM-006:
-    canonical_name: "Cost transparency before treatment"
-    aliases:
-      - "price transparency gap"
-      - "cost estimate unavailability"
-      - "surprise medical bill prevention"
-      - "treatment cost uncertainty"
+    canonical_name: "Data provenance & documentation"
+    aliases: ["data dictionary", "provenance documentation", "lineage"]
     status: active
-    first_seen: 2026-04-12
-    kano_class: null
-    rice_score: null
-    rice_components:
-      reach: null
-      impact: null
-      confidence: null
-      effort: null
-    weekly_counts:
-      2026-W15: 1
-      2026-W16: 2
-    total_mentions: 3
+    first_seen: 2026-05-14
+    kano_class: basic
+    rice_score: 20            # RICE$ = 8.0 — see THM-006.md
+    rice_components: {reach: 25, impact: 2, confidence: 80, effort: 2}
+    weekly_counts: {"2026-W20": 3, "2026-W21": 1}
+    total_mentions: 4
+    distinct_accounts: 3
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/patient-call-2026-04-16-001.md
-        line: 29
-        text: "If I'd known it was going to be $2,300 out of pocket, I would have waited or asked about alternatives."
-      - input: examples/inputs/physician-call-2026-04-18-001.md
-        line: 22
-        text: "I had three patients this week alone who asked me what a procedure would cost, and I had no answer for them. Not a ballpark, not a range — nothing."
-      - input: examples/inputs/patient-advocacy-blog-2026-04-12-001.md
-        line: 21
-        text: "In a survey we conducted across 1,200 patients in Q1 2026, 67% reported that they did not receive a clear cost estimate before their most recent procedure or specialist visit."
+      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 11, text: "our team needs documented provenance — where each feed originates, refresh dates, and a current data dictionary"}
+      - {input: "examples/inputs/rfp-2026-05-15-001.md", line: 16, text: "Provenance: provide source lineage, refresh cadence, and a data dictionary for each feed"}
     segment_distribution:
-      by_persona:
-        patient: 1
-        physician: 1
-        advocate: 1
-      by_channel:
-        patient-call: 1
-        physician-call: 1
-        patient-advocacy-blog: 1
-      by_channel_tier:
-        structured: 2
-        unstructured: 1
+      by_account: {"Cprime Therapeutics": 1, "Halden Labs": 2, "Northwind Bio": 1}
+      by_arr_context: {strategic: 3, whale: 1}
+      by_persona: {medical-affairs: 1, data-buyer: 2, rwe-scientist: 1}
+      by_channel: {client-call: 2, rfp: 1, discovery: 1}
+      by_source: {firsthand: 4, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-003
+    related_themes: ["THM-007"]
 
   THM-007:
-    canonical_name: "Medication refill confusion"
-    aliases:
-      - "prescription refill difficulty"
-      - "refill coordination breakdown"
-      - "pharmacy-doctor disconnect"
+    canonical_name: "Claims-to-EHR patient-record linkage"
+    aliases: ["claims↔EHR linkage", "patient-record linkage", "longitudinal linkage"]
     status: active
-    first_seen: 2026-04-14
-    kano_class: null
-    rice_score: null
-    rice_components:
-      reach: null
-      impact: null
-      confidence: null
-      effort: null
-    weekly_counts:
-      2026-W16: 1
-      2026-W17: 1
-    total_mentions: 2
+    first_seen: 2026-05-15
+    kano_class: basic
+    rice_score: 8             # RICE$ = 3.2 — see THM-007.md
+    rice_components: {reach: 20, impact: 2, confidence: 80, effort: 4}
+    weekly_counts: {"2026-W20": 1, "2026-W21": 1, "2026-W22": 1}
+    total_mentions: 3
+    distinct_accounts: 3
+    win_loss_present: false
     linked_quotes:
-      - input: examples/inputs/nps-2026-04-14-001.md
-        line: 23
-        text: "I've been on the same blood pressure medication for two years and every 90 days it's a new adventure."
-      - input: examples/inputs/patient-call-2026-04-23-001.md
-        line: 33
-        text: "What I don't understand is why this is so complicated. I've been taking the same pill for three years. There's no change. Why does it require this many phone calls and this many days to get a routine refill?"
+      - {input: "examples/inputs/discovery-2026-05-23-001.md", line: 11, text: "tying claims and EHR to the same patient record ... longitudinal cost-and-outcome work stalls"}
+      - {input: "examples/inputs/client-call-2026-05-27-002.md", line: 11, text: "the capability that would justify expanding spend is claims-to-EHR patient-record linkage"}
     segment_distribution:
-      by_persona:
-        patient: 2
-      by_channel:
-        nps: 1
-        patient-call: 1
-      by_channel_tier:
-        structured: 1
-        semi-structured: 1
+      by_account: {"Halden Labs": 1, "Cprime Therapeutics": 1, "Vantor Pharma": 1}
+      by_arr_context: {strategic: 2, mid: 1}
+      by_persona: {data-buyer: 2, rwe-scientist: 1}
+      by_channel: {discovery: 2, client-call: 1}
+      by_source: {firsthand: 3, sales-relay: 0}
     merged_from: []
     split_from: null
-    related_themes:
-      - THM-001
+    related_themes: ["THM-001", "THM-006"]

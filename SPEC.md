@@ -6,6 +6,14 @@ project: voc-synthesizer
 created: 2026-05-02
 ---
 
+> **⚠️ Historical design spec (original patient-experience build).** This document records the
+> v1 design, whose worked examples, channels, personas, and schemas are framed for a
+> patient-experience / consumer-social domain. The project has since been **re-domed to a B2B
+> life-science real-world-data context** per [`RE-DOME.md`](RE-DOME.md). For the **active** domain
+> config, personas, channels, registry schema, and bias taxonomy, see [`CLAUDE.md`](CLAUDE.md) and
+> the skills/agents under `.claude/`. The architecture, ID schemes, panel order, and output-format
+> conventions below remain accurate; the domain-specific examples do not.
+
 # VoC Synthesizer — Specification
 
 ## 1. Objective

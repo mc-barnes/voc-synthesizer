@@ -2,30 +2,29 @@
 name: transcript-cleaner
 version: 2.0.0
 description: >
-  Cleans raw transcripts, social posts, and blog content into structured input documents
-  ready for theme extraction. Speaker-labels, redacts PII/PHI, and generates required frontmatter.
-  Triggers: "clean transcript", "clean call notes", "prepare input", "clean social post",
-  "clean tiktok", "clean instagram", "clean blog post", "clean advocacy blog"
+  Cleans raw call transcripts and feedback documents (RFPs, surveys, tickets, win/loss
+  notes, conference/analyst intel) into structured input documents ready for theme
+  extraction. Speaker-labels, redacts PII/PHI and real client identifiers, and generates
+  required frontmatter.
+  Triggers: "clean transcript", "clean call notes", "prepare input", "clean rfp",
+  "clean win-loss", "clean discovery notes", "clean conference notes"
 ---
 
 # Transcript Cleaner
 
 ## When to Use
 
-**Mode selection** — the trigger phrase determines the processing mode:
+**Mode selection** — the input shape determines the processing mode:
 
 | Trigger | Mode | Description |
 |---------|------|-------------|
-| `clean transcript` / `clean call notes` | Dialogue | Multi-speaker transcript processing (Steps 1-4 below) |
-| `clean social post` / `clean tiktok` / `clean instagram` | Social | Single-speaker social media post processing |
-| `clean blog post` / `clean advocacy blog` | Blog | Long-form blog with patient story extraction |
+| `clean transcript` / `clean call notes` / `clean discovery notes` / `clean win-loss` | Dialogue | Multi-speaker call processing (client / discovery / sales / win-loss). Steps 1–4 |
+| `clean rfp` / `clean survey` / `clean ticket` / `clean conference notes` / `clean analyst note` | Document | Single-source structured text (no dialogue labeling) |
 
-- You have a raw transcript (call recording transcription, chat export, pasted notes) that needs structuring
-- You have a social media post (TikTok, Instagram, etc.) with patient or caregiver voice content
-- You have a patient advocacy blog post that may contain individual patient stories
-- You need to redact PII/PHI before adding a document to `inputs/`
-- You have unlabeled dialogue that needs speaker identification
-- You're importing data from an external system (Zendesk, Intercom, Salesforce) into the VoC format
+- You have a raw call transcript (client call, discovery, sales/demo, win/loss interview) that needs structuring
+- You have an RFP / feasibility request, survey verbatim, support ticket, or conference/analyst note to capture
+- You need to redact PII/PHI and real client identifiers before adding a document to `inputs/`
+- You're importing data from an external system (Salesforce, Gong, a CRM, an RFP portal) into the VoC format
 
 ## When NOT to Use
 - The input already has valid frontmatter and is in the correct format — just drop it in `inputs/`
@@ -34,41 +33,33 @@ description: >
 
 ## Processing Steps
 
-### Step 1: Identify and Label Speakers
+### Step 1: Identify and Label Speakers (Dialogue mode)
 
-If the transcript has speaker labels (e.g., "Agent:", "Customer:", timestamps with names), preserve them.
+If the transcript has speaker labels, preserve them. If unlabeled, infer from context:
+- Look for greeting / framing patterns ("Thanks for taking the call…", "We're evaluating data sources for…")
+- Look for role indicators ("our HEOR team needs…", "from a procurement standpoint…", "as the data science lead…")
+- Label by side and role: `[CLIENT — DATA BUYER]`, `[CLIENT — RWE SCIENTIST]`, `[CLIENT — HEOR]`, `[VENDOR — ACCOUNT MGR]`, `[VENDOR — SC]` (solutions consultant)
+- If uncertain, label `[SPEAKER 1]`, `[SPEAKER 2]` and note the ambiguity
 
-If unlabeled, infer speakers from context:
-- Look for greeting patterns ("Thank you for calling...", "Hi, I'm calling about...")
-- Look for role indicators ("Let me check your chart", "My child was diagnosed with...")
-- Label as `[PATIENT]`, `[CAREGIVER]`, `[PHYSICIAN]`, `[ADVOCATE]`, `[SALES PROSPECT]` based on role
-- If uncertain, label as `[SPEAKER 1]`, `[SPEAKER 2]` and note the ambiguity
+### Step 2: Redact PII/PHI and Client Identifiers
 
-### Step 2: Redact PII/PHI
+Apply the following. When in doubt, redact.
 
-Apply the following redaction patterns. When in doubt, redact.
+| Pattern | Replacement | Notes |
+|---------|------------|-------|
+| Full / first names of individuals | `[NAME]` | Redact the people on the call |
+| Email / phone / address | `[EMAIL]` / `[PHONE]` / `[ADDRESS]` | Contact info |
+| **Client / account name (free text)** | `[ACCOUNT]` | Real client names do not appear in the body. The account is captured separately in the `account` frontmatter field (see below) |
+| Exact deal / ARR figures | bucket to `arr-context` | "$2.4M ARR" → recorded as `arr-context: whale`, not a raw figure |
+| Any patient-level identifiers / PHI | `[PHI]` | RWD discussions may reference sample records — never retain real patient identifiers |
+| Internal employee names | `[NAME]` | |
+| Product / data-asset names | Keep as-is | Needed to identify themes |
 
-| Pattern | Replacement | Examples |
-|---------|------------|----------|
-| Full names (first + last) | `[NAME]` | "John Smith" → "[NAME]" |
-| First names in context | `[NAME]` | "Hi John" → "Hi [NAME]" |
-| SSN | `[SSN]` | "123-45-6789" → "[SSN]" |
-| Date of birth | `[DOB]` | "born 03/15/1985" → "born [DOB]" |
-| Phone numbers | `[PHONE]` | "(555) 123-4567" → "[PHONE]" |
-| Email addresses | `[EMAIL]` | "john@example.com" → "[EMAIL]" |
-| Medical Record Numbers | `[MRN]` | "MRN: 12345678" → "MRN: [MRN]" |
-| Street addresses | `[ADDRESS]` | "123 Main St, Apt 4" → "[ADDRESS]" |
-| Member/Policy IDs | `[MEMBER_ID]` | "Member ID: ABC123456" → "Member ID: [MEMBER_ID]" |
-| Social media handles | `[HANDLE]` | "@username" → "[HANDLE]" (semi-PII; original @mention format preserved in social mode) |
-| Provider names | Keep as-is | Provider names are NOT PII in this context |
-| Facility names | Keep as-is | Facility names are NOT PII in this context |
-| Employer/client names | Keep as-is | Needed for bias auditing |
+**Account handling (important):** the bias-auditor needs to know *which account* said what (single-account concentration). So the cleaner does **not** discard the account — it records it in the `account` frontmatter field as a **stable identifier**. For a private production repo this may be the client name; for anything shared, example, or test data, use a **synthetic, stable alias** (e.g., `Northwind Bio`) so the same account maps to the same alias across inputs. The raw client name never appears in the body text.
 
-**Conservative approach:** If a pattern might be PII but you're unsure, redact it. False positives are better than PII leaks.
+**Conservative approach:** if a token might be PII or a client identifier, redact it from the body. The structured `account` / `arr-context` fields carry the signal the auditor needs.
 
 ### Step 3: Generate Frontmatter
-
-Build the YAML frontmatter for the input document. Required fields:
 
 ```yaml
 ---
@@ -76,131 +67,48 @@ type: input
 channel: [infer from context or ask user]
 persona: [infer from speaker role or ask user]
 date: [infer from transcript date or ask user]
+account: [synthetic/stable account alias, if applicable]
+arr-context: [whale | strategic | mid | small, if known]
+source-firsthand: [true | false]
 processed: false
 ---
 ```
 
 **Inference rules:**
-- `channel`: Allowed values — `patient-call`, `physician-call`, `sales-call`, `nps`, `ticket`, `interview`, `tiktok`, `instagram`, `patient-advocacy-blog`. Infer from context or the trigger phrase used.
-- `persona`: Allowed values — `patient`, `caregiver`, `physician`, `advocate`, `sales-prospect`. The *subject* of the feedback, not the recorder. A physician's notes about a patient interaction → persona is `patient` if the feedback is about the patient's experience, `physician` if it's about the physician's workflow pain.
-- `client`: Optional. Include if an employer or organization name is mentioned. Omit if not applicable (e.g., social posts, patient advocacy content).
-- `date`: Use the transcript/post date, not today's date. If not found, ask the user.
+- `channel`: Allowed — `client-call`, `discovery`, `sales-call`, `win-loss`, `rfp`, `survey`, `ticket`, `conference-intel`, `sales-relay`, `analyst-note`. Infer from context or the trigger phrase.
+- `persona`: Allowed — `heor-researcher`, `rwe-scientist`, `data-buyer`, `data-science-champion`, `medical-affairs`, `unknown`. The *client role whose need this is* — not who recorded it. A sales-relayed ask takes the underlying client role if known, else `unknown`. Conference/analyst market voice is `unknown`.
+- `account`: The (synthetic/stable) account alias. Omit only for genuinely unattributable market signal (`conference-intel`, `analyst-note`).
+- `arr-context`: `whale | strategic | mid | small` — relative account size. Drives the revenue-weighted view. Omit if unknown.
+- `source-firsthand`: `true` for direct client signal; `false` for `sales-relay` / second-hand. Always set `false` for the `sales-relay` channel.
+- `date`: Use the transcript/document date, not today's date. If not found, ask.
 
-If any required field cannot be inferred, **ask the user** — do not guess.
+If any required field (`type`, `channel`, `persona`, `date`) cannot be inferred, **ask the user** — do not guess.
 
 Optional fields to include if available:
-- `severity-hint`: Infer from tone (escalation language = high, routine question = low)
-- `source-id`: Include if the raw input has an external ticket/case number
-- `segment`: Include if the transcript mentions a specific plan type or population
-- `attribution-level`: `anonymous` (no traceability to source), `semi-anonymous` (platform known, handle redacted), or `named` (source consented). Inferred by mode — social defaults to `semi-anonymous`, blog patient stories default to `anonymous`.
-- `source-url`: Original URL of the social post or blog. Include if provided by the user.
+- `severity-hint`: Infer from stakes language (dealbreaker/blocker = high; nice-to-have = low)
+- `source-id`: External CRM/RFP/case number
+- `segment`: Therapeutic area, data domain, or buyer segment (e.g., "oncology RWE")
+- `attribution-level`: `named` (client identified, consented), `semi-anonymous` (account known, individuals redacted), `anonymous` / attribution-limited (conference/analyst with no account)
+- `source-url`: Original URL for an analyst note or public conference write-up, if provided
 
 ### Step 4: Assemble Output
 
-Combine frontmatter + speaker-labeled + redacted body into a single markdown file.
+Combine frontmatter + (speaker-labeled, Dialogue mode) + redacted body into a single markdown file.
 
-**File naming:** `{channel}-{date}-{nnn}.md`
-- Use the next available sequence number for that channel+date combination
-- Check `inputs/` for existing files to avoid collisions
+**File naming:** `{channel}-{date}-{nnn}.md` — use the next available sequence number for that channel+date; check `inputs/` for collisions.
 
 ---
 
-### Mode: Social Post Cleaner
+### Mode: Document Cleaner
 
-Use this mode for `clean social post`, `clean tiktok`, `clean instagram` triggers.
+Use for `clean rfp`, `clean survey`, `clean ticket`, `clean conference notes`, `clean analyst note`.
 
-**Key differences from dialogue mode:**
-- **Single-speaker** — no dialogue labeling needed. The entire post is one voice.
-- **Platform formatting** — `@mentions` are kept as-is in the body text (they provide context), hashtags are preserved, URLs are cleaned (tracking parameters stripped).
-- **Handle redaction** — the post *author's* handle is redacted to `[HANDLE]` in frontmatter and body (semi-PII). Other @mentions in the body are also redacted to `[HANDLE]`.
-- **Channel auto-detection** — set `channel` based on the trigger phrase: `clean tiktok` → `tiktok`, `clean instagram` → `instagram`. If the generic `clean social post` trigger is used, ask the user or infer from content.
+**Key differences from Dialogue mode:**
+- **Single-source / structured** — no dialogue labeling. Preserve the document's structure (an RFP's numbered asks, a survey's verbatim, a ticket's description).
+- **Attribution varies by channel** — `rfp` / `survey` / `ticket` are account-attributed (`semi-anonymous`); `conference-intel` / `analyst-note` are typically attribution-limited (no `account`; persona `unknown`).
+- **For `sales-relay`** — set `source-firsthand: false`, persona = the underlying client role if known else `unknown`, and capture the relaying context without inflating it as first-hand.
 
-**Frontmatter for social posts:**
-
-```yaml
----
-type: input
-channel: tiktok  # or instagram
-persona: patient  # infer from content: patient, caregiver, physician, advocate
-attribution-level: semi-anonymous
-date: 2026-04-20
-source-url: [original post URL if provided]
-source-post-id: [platform post ID if provided]
-engagement:
-  views: [if available]
-  comments: [if available]
-  shares: [if available]
-processed: false
----
-```
-
-- `source-url` and `source-post-id`: Include if the user provides the post URL or ID. Omit if not available.
-- `engagement` fields: Include if the user provides engagement metrics. Omit the entire block if not available.
-- `attribution-level`: Always `semi-anonymous` for social posts (platform known, handle redacted).
-
-**File naming:** `{channel}-{date}-{nnn}.md` (e.g., `tiktok-2026-04-20-001.md`)
-
-**Processing steps:** Apply Step 2 (PII/redaction) → Step 3 (frontmatter) → Step 4 (assemble). Skip Step 1 (speaker labels are not applicable).
-
----
-
-### Mode: Blog Post Cleaner
-
-Use this mode for `clean blog post`, `clean advocacy blog` triggers.
-
-**Key differences from dialogue mode:**
-- **Long-form structure** — preserve headings, paragraphs, and narrative flow. Do not flatten into dialogue format.
-- **Patient story extraction** — scan the blog post for individual patient stories embedded within the content. A single blog post with N distinct patient stories produces **N+1 files**:
-  - **1 parent blog file** containing the full blog text (with patient stories left in place)
-  - **N sub-input files**, one per extracted patient story
-
-**Parent blog file:**
-- File name: `patient-advocacy-blog-{date}-{nnn}.md` (e.g., `patient-advocacy-blog-2026-04-20-001.md`)
-- Persona: `advocate`
-- Attribution-level: `semi-anonymous`
-- Channel: `patient-advocacy-blog`
-
-**Sub-input files (extracted patient stories):**
-- File names: `patient-advocacy-blog-{date}-{nnn}a.md`, `{nnn}b.md`, `{nnn}c.md`, etc.
-- Persona: `patient` (or `caregiver` if the story is told from a caregiver's perspective)
-- Attribution-level: `anonymous`
-- Channel: `patient-advocacy-blog`
-- Each sub-input contains only the extracted story text, not the surrounding blog content
-
-**Frontmatter for parent blog:**
-
-```yaml
----
-type: input
-channel: patient-advocacy-blog
-persona: advocate
-attribution-level: semi-anonymous
-date: 2026-04-20
-source-url: [blog URL if provided]
-sub-inputs:
-  - patient-advocacy-blog-2026-04-20-001a.md
-  - patient-advocacy-blog-2026-04-20-001b.md
-processed: false
----
-```
-
-**Frontmatter for sub-inputs:**
-
-```yaml
----
-type: input
-channel: patient-advocacy-blog
-persona: patient
-attribution-level: anonymous
-date: 2026-04-20
-parent: patient-advocacy-blog-2026-04-20-001.md
-processed: false
----
-```
-
-**How to detect patient stories:** Look for narrative shifts — named individuals (redact to `[NAME]`), quoted speech, phrases like "one mother told us", "patient X was diagnosed with", age/diagnosis details, or section breaks that introduce a new person's experience. When in doubt, ask the user whether a passage is a distinct patient story.
-
-**Processing steps:** Apply Step 2 (PII/redaction) → identify and extract patient stories → generate frontmatter for parent and each sub-input → assemble all files. Skip Step 1 (no dialogue labeling).
+**Processing steps:** Apply Step 2 (redaction) → Step 3 (frontmatter) → Step 4 (assemble). Skip Step 1 (no speakers).
 
 ---
 
@@ -209,44 +117,40 @@ processed: false
 ```markdown
 ---
 type: input
-channel: patient-call
-persona: caregiver
-date: 2026-04-15
+channel: discovery
+persona: rwe-scientist
+date: 2026-05-12
+account: Northwind Bio
+arr-context: whale
+source-firsthand: true
 severity-hint: high
 processed: false
 ---
 
-# Caregiver call — medication side effects concern
+# Discovery call — oncology survival analysis data needs
 
-[CAREGIVER]: Hi, I'm calling because my son has been on the new medication for two weeks and I'm seeing some side effects that worry me.
+[CLIENT — RWE SCIENTIST]: We're scoping a real-world overall-survival study, and the blocker is mortality. We need a reliable death date linked at the patient level.
 
-[PHYSICIAN]: I appreciate you reaching out. Can you describe what you're seeing?
+[VENDOR — SC]: Understood. Today we surface mortality through claims signals; a dedicated death-index linkage is on the roadmap. What coverage would you need?
 
-[CAREGIVER]: He's been really lethargic and not eating well. His weight is down since the last visit.
-
-[PHYSICIAN]: Let me pull up his chart. I have him here — [NAME], date of birth [DOB]. I can see the prescription history...
+[CLIENT — RWE SCIENTIST]: For this to work we'd need death-index linkage across the full cohort — partial coverage doesn't pass methods review. Honestly [ACCOUNT] can't license without it.
 ```
 
 ## Verification Checklist
 
 Before saving the output:
-- [ ] All required frontmatter fields are populated (type, channel, persona, date)
+- [ ] All required frontmatter fields are populated (`type`, `channel`, `persona`, `date`)
 - [ ] `processed` is set to `false`
-- [ ] No PII/PHI remains in the body (scan for names, numbers, addresses, handles)
-- [ ] Speaker labels are present and consistent throughout (dialogue mode)
+- [ ] No PII/PHI remains in the body (names, contact info, patient identifiers)
+- [ ] No real client name appears in the body — it is captured (synthetic/stable alias) in the `account` field
+- [ ] `source-firsthand` is set (and is `false` for `sales-relay`)
+- [ ] `arr-context` is set when account size is known
+- [ ] Speaker labels are present and consistent (Dialogue mode)
 - [ ] Original content is preserved — no summarization or editorialization
 - [ ] File name follows convention: `{channel}-{date}-{nnn}.md`
-- [ ] File is saved to `inputs/` (or `examples/inputs/` if this is test data)
+- [ ] File is saved to `inputs/` (or `examples/inputs/` if this is test data — synthetic only)
 
-**Social mode additional checks:**
-- [ ] `attribution-level` is set to `semi-anonymous`
-- [ ] `source-url` is set if the user provided the post URL
-- [ ] Engagement fields (views, comments, shares) are included if available
-- [ ] Author handle and @mentions are redacted to `[HANDLE]`
-
-**Blog mode additional checks:**
-- [ ] Patient stories are extracted as separate sub-input files
-- [ ] Sub-input naming follows `{nnn}a`, `{nnn}b` convention
-- [ ] Parent file lists all sub-inputs in `sub-inputs` frontmatter field
-- [ ] Parent file has `attribution-level: semi-anonymous`, sub-inputs have `attribution-level: anonymous`
-- [ ] Each sub-input has a `parent` field pointing to the parent blog file
+**Document mode additional checks:**
+- [ ] Document structure preserved (numbered RFP asks, survey verbatim, ticket description)
+- [ ] `conference-intel` / `analyst-note` have persona `unknown` and no `account` (attribution-limited)
+- [ ] `attribution-level` reflects the channel (account-attributed vs. attribution-limited)

@@ -30,7 +30,7 @@ The Kano model classifies customer needs into categories based on their relation
 
 **Satisfaction curve:** Asymmetric (opposite of basic). Non-delivery is neutral. Delivery creates outsized positive response. But the effect decays — today's delighter becomes tomorrow's performance need and next year's basic expectation.
 
-**Product implication:** Delighters build brand love and word-of-mouth. They are high-risk, high-reward — if users do not discover them, the investment is invisible. Pair delighters with strong onboarding or progressive disclosure.
+**Product implication:** Delighters build loyalty and reference-ability with clients. They are high-risk, high-reward — if buyers never discover them, the investment is invisible. Pair delighters with enablement so evaluators find them.
 
 ### Indifferent
 
@@ -66,23 +66,23 @@ Traditional Kano analysis uses paired functional/dysfunctional survey questions 
 
 **Anger, frustration, exasperation in quotes** → likely basic gap. The user expected this to work and it did not. The emotional intensity comes from violated expectations, not from desire for improvement.
 
-- "Why can't I even see my claims?" — anger at missing baseline = basic
-- "This is ridiculous, I've been on hold for 30 minutes" — frustration at broken expectation = basic (if hold time expectation is "reasonable," not zero)
+- "We literally can't run the study without a death date — how is that not in the data?" — anger at missing baseline = basic
+- "Your data dictionary is three years out of date, this is unworkable" — frustration at broken expectation = basic
 
-**Measured dissatisfaction, wishing, requesting** → likely performance. The user acknowledges the capability exists but wants it to be better.
+**Measured dissatisfaction, wishing, requesting** → likely performance. The buyer acknowledges the capability exists but wants it to be better.
 
-- "I wish the app loaded faster" — scalar improvement = performance
-- "It would be helpful if I could filter by date" — enhancement request = performance
+- "I wish the monthly refresh landed faster — six weeks is a long lag" — scalar improvement = performance
+- "It would help if the lab values went back another two years" — enhancement request = performance
 
-**Delight, surprise, unsolicited praise** → likely delighter. The user did not expect this and was pleasantly surprised.
+**Delight, surprise, unsolicited praise** → likely delighter. The buyer did not expect this and was pleasantly surprised.
 
-- "I was amazed that it suggested a cheaper option" — unsolicited positive surprise = delighter
-- "I didn't even ask for this but it's so helpful" — unexpected value = delighter
+- "Wait — you have pre-built cohort templates for this design? That saves us weeks" — unsolicited positive surprise = delighter
+- "We didn't even ask for the specialty-pharmacy linkage but it's exactly what we needed" — unexpected value = delighter
 
-**Shrug, indifference, no emotional response** → likely indifferent. The user acknowledges the feature but does not care.
+**Shrug, indifference, no emotional response** → likely indifferent. The buyer acknowledges the capability but does not care.
 
-- "I guess it has a dark mode? I don't really use it" — indifferent
-- "I noticed they added badges, whatever" — indifferent
+- "I guess the portal has a custom theme? Doesn't matter to our evaluation" — indifferent
+- "They added some dashboards, whatever — we just pull the flat files" — indifferent
 
 ### Heuristic 2: Complaint vs. Request Framing
 
@@ -106,27 +106,27 @@ Traditional Kano analysis uses paired functional/dysfunctional survey questions 
 - **Binary need** (it works or it doesn't, it exists or it doesn't) → lean **basic**
 - **Scalar need** (faster, more accurate, more comprehensive) → lean **performance**
 
-## Examples in Health Benefits Navigation Context
+## Examples in a B2B Real-World-Data Context
 
-### Basic: Coverage Transparency
-**Theme:** "I can see what's covered"
-**Evidence:** Members express anger and confusion when they cannot determine whether a service is covered before receiving care. The expectation is binary — coverage information should be accessible. Nobody praises a navigator for showing coverage; they get furious when it is hidden.
-**Quotes:** "I shouldn't have to call three times to find out if this is covered" (complaint, frustration, absence of expected capability).
+### Basic: Data Provenance & Documentation
+**Theme:** "I can see where the data came from and what's in it"
+**Evidence:** Buyers express distrust and frustration when they cannot trace data lineage or find a current data dictionary. The expectation is binary — provenance should be documented. Nobody praises a vendor for having a data dictionary; they walk away when it is missing.
+**Quotes:** "We can't take this to our regulators without documented provenance — it's a non-starter" (complaint, absence of expected capability).
 
-### Performance: Hold Time Reduction
-**Theme:** "Shorter hold times when I call"
-**Evidence:** Members consistently rate their experience relative to hold time length. 5 minutes is better than 10, 2 is better than 5. Satisfaction scales linearly. Members compare to other service lines ("My insurance company picks up faster").
-**Quotes:** "I waited 20 minutes — last time it was only 10, which was fine" (scalar comparison, performance framing).
+### Performance: Delivery Latency
+**Theme:** "Faster monthly data refresh"
+**Evidence:** Clients rate the product relative to refresh lag. Two weeks is better than six; same-month is better still. Satisfaction scales linearly, and they compare to other vendors ("our other source delivers in ten days").
+**Quotes:** "The six-week lag means our analyses are always a quarter behind" (scalar comparison, performance framing).
 
-### Delighter: Proactive Cost Optimization
-**Theme:** "It told me there was a cheaper pharmacy nearby"
-**Evidence:** Members express surprise and delight when the navigator proactively suggests cost savings they did not ask for. Nobody expects this behavior — when it happens, it generates outsized positive sentiment and loyalty signals.
-**Quotes:** "I didn't even know I could save money by going to the other pharmacy — the app just told me!" (unsolicited positive surprise).
+### Delighter: Pre-Built Study Cohort Templates
+**Theme:** "Validated cohort templates for common HEOR designs"
+**Evidence:** Clients express surprise and delight when the vendor ships ready-to-use, validated cohort definitions they did not expect from a data provider. It shortens time-to-evidence and generates outsized goodwill.
+**Quotes:** "You already have a validated oncology cohort template? That just saved my team three weeks" (unsolicited positive surprise).
 
-### Indifferent: Dark Mode
-**Theme:** "The app has a dark mode"
-**Evidence:** When mentioned at all, patients acknowledge the feature without positive or negative sentiment. No patient has cited dark mode as a reason for satisfaction or dissatisfaction. It does not connect to the core task of managing their health experience.
-**Quotes:** "Oh, I guess there's a dark mode. I haven't tried it" (shrug, no engagement).
+### Indifferent: Portal Theming
+**Theme:** "The data portal supports custom branding"
+**Evidence:** When mentioned at all, buyers acknowledge it without sentiment. No buyer has cited portal theming as a reason to license or decline. It does not connect to the core job of building defensible evidence.
+**Quotes:** "Sure, there's a branded portal. We just pull the data via the API" (shrug, no engagement).
 
 ## Common Pitfalls
 
@@ -137,7 +137,7 @@ Basic gaps are binary — the capability exists or it does not. Performance need
 - Basic gap: ship the fix, do not iterate on "how good" the fix is
 - Performance need: iterate toward measurable improvement
 
-**Test:** Ask "can this need be partially met, and would partial be okay?" If yes, it is performance. If partial fulfillment is still a failure (e.g., "you can see some of your claims but not all of them" is not acceptable), it is basic.
+**Test:** Ask "can this need be partially met, and would partial be okay?" If yes, it is performance. If partial fulfillment is still a failure (e.g., "the death-index linkage covers only half our cohort" is not acceptable), it is basic.
 
 ### Pitfall 2: Treating All Complaints as Basic
 
@@ -149,4 +149,4 @@ Kano categories are not permanent. Today's delighter becomes tomorrow's performa
 
 ### Pitfall 4: Classifying Based on Volume Instead of Signal
 
-A theme with 50 mentions is not automatically basic. Volume tells you about reach, not about the type of need. A delighter can have high volume (many users are surprised) and a basic gap can have low volume (few users encountered the broken flow). Use the emotional and linguistic signals in the quotes, not the mention count.
+A theme raised by many accounts is not automatically basic. Volume tells you about reach, not about the type of need. A delighter can have high volume (many clients are pleasantly surprised) and a basic gap can have low volume (few clients have hit the missing capability yet). Use the emotional and linguistic signals in the quotes, not the mention count.
