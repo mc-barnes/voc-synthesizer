@@ -98,6 +98,8 @@ Keep the structure (finding-format / risk / recommendation), change the checks. 
 
 (Optional input field to support #5/#6: add `account`, `arr-context`, and `source-firsthand: true|false` to the input frontmatter schema.)
 
+> **Build note (post-implementation, verified at UAT 2026-06-18):** the shipped bias-auditor has **7** checks, not 8 — the proposed #6 "revenue-weighting blindness" was moved to the **severity-scorer's revenue-weighted RICE$** (§5), where revenue weighting belongs (the auditor reports `arr-context` composition but does not re-rank). Final 7: 1 single-account concentration · 2 recency/deal-cycle · 3 account-count · 4 role/persona imbalance · 5 sales-relay · 6 win/loss asymmetry · 7 confirmation/strategic.
+
 ---
 
 ## 5. RICE for data products (severity-scorer)
@@ -124,9 +126,11 @@ Regenerate `examples/themes/_registry.yaml`, one example digest, and one example
 
 ## 7. Acceptance criteria
 
+> **UAT status — 2026-06-18, branch `redome-b2b`:** PASS with fixes. Per-criterion: **1** ✅ · **2** ✅ (tiktok/instagram/caregiver = 0 in `.claude/`; "patient" appears only in RWD patient-level-data senses) · **3** ✅ (auditor ships **7** checks — see §4 build note; revenue-weighting surfaces via the scorer's RICE$, not an auditor flag) · **4** ✅ (Reach is unanchored — punch-list P1-4) · **5** ⚠️ credible & self-consistent, gated on the P0 fixes (quote line-anchors; cross-tier confidence rule) before final council use · **6** ✅. Full scorecard, evidence, and prioritized punch list → [UAT-RESULTS.md](UAT-RESULTS.md).
+
 1. `CLAUDE.md` domain config is B2B life-science; no patient-experience terms remain in prose.
 2. `grep -ri "tiktok\|instagram\|patient\|caregiver"` over `.claude/` returns nothing load-bearing (only generic/method references).
-3. bias-auditor emits the 8 B2B checks; running the panel on the new examples raises the seeded biases (single-account, relay, revenue-weighting, win/loss).
+3. bias-auditor emits the 7 B2B checks; running the panel on the new examples raises the seeded biases (single-account, relay, revenue-weighting, win/loss).
 4. severity-scorer's RICE rationale reflects data-product Reach/Effort.
 5. The example digest reads as a credible artifact to present to a product council.
 6. No real client names / PII in any example.
