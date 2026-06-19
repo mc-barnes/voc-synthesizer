@@ -70,7 +70,7 @@ The consumer `/8` normalizer is **dropped** — B2B Reach (clients/studies) is a
 | Recency / single-deal-cycle: >50% from the latest period or one deal | -15% | The urgency may be the deal clock, not a durable shift |
 | Low account count: <3 distinct accounts | -20% | A handful of mentions from 1–2 accounts is 1–2 data points |
 | Sales-relay / optimism: mostly `sales-relay` / `source-firsthand:false` | -20% | Relayed "they'd buy if…" systematically overstates demand |
-| Persona imbalance: economic buyer absent (champion-only) | -10% | Technical enthusiasm is not purchase intent |
+| Persona imbalance: economic buyer absent (champion-only) — **only at ≥3 distinct accounts** | -10% | Technical enthusiasm is not purchase intent. Suppressed below 3 accounts: unmeasurable at 1–2 accounts and the −20% low-account penalty already covers the thin signal. Mirrors the bias-auditor's Check 4, gated by Check 3. |
 
 **Floor:** 20%. Below 20%, flag "too uncertain to score" — report Kano but skip RICE ranking.
 
@@ -81,8 +81,8 @@ The consumer `/8` normalizer is **dropped** — B2B Reach (clients/studies) is a
 In B2B, the antidote to single-account and relay bias is **the same ask arriving first-hand from structurally independent accounts.** That convergence is the strongest confidence booster.
 
 - First-hand from 3+ distinct accounts: **+10%**
-- …spanning 2+ channel tiers (e.g., client-call + RFP + conference-intel): **+15%**
-- Win/loss signal present (a lost/churned account corroborates): **+5%**
+- …and that corroboration also reaches the unstructured/market tier (`analyst-note` / `conference-intel`) **or** spans all three channel tiers: **+15%** — applied *instead of* the +10%, not additive. Corroboration confined to the structured + semi-structured tiers (e.g., a client-call + an RFP from the same buyers) stays at +10%: pipeline signal is correlated, so the top boost is reserved for corroboration from outside your pipeline.
+- Win/loss signal present (a lost/churned account corroborates): **+5%** (stacks on the account boost)
 - Cap: 95%. Boosts apply AFTER negative adjustments.
 
 Channel tiers:

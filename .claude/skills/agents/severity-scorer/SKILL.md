@@ -71,7 +71,7 @@ Score each RICE component independently. Do not let one component influence anot
   - Recency / single-deal-cycle (>50% from the latest period or one deal): **-15%**
   - Low account count (<3 distinct accounts): **-20%**
   - Sales-relay / optimism (mostly `sales-relay` / `source-firsthand:false`): **-20%**
-  - Persona imbalance (economic buyer absent — champion-only): **-10%**
+  - Persona imbalance (economic buyer absent — champion-only): **-10%** — **only at ≥3 distinct accounts.** Suppressed below 3 accounts: persona balance is unmeasurable at 1–2 accounts, and the −20% low-account penalty already prices in the thin signal (stacking would double-count low-N). Mirrors the bias-auditor's low-N discipline — maps to its Check 4 (role/persona imbalance), gated by Check 3 (account-count).
 - Floor: 20%. Below 20% after adjustments, flag "too uncertain to score" and skip RICE ranking (still report Kano).
 - Confidence is the bridge to the bias-auditor: every flag it raises should map to one of these reductions.
 
@@ -82,12 +82,13 @@ Score each RICE component independently. Do not let one component influence anot
 - Final confidence: 30% — provisional; needs first-hand corroboration from 2+ independent accounts before it influences the roadmap.
 
 **Cross-Account Corroboration (the positive signal):**
-First-hand signal converging from structurally independent **accounts** is the strongest confidence booster in B2B — it is the antidote to single-account and relay bias.
-- Theme confirmed first-hand by 3+ distinct accounts: **+10%**
-- ...across 2+ channel tiers (e.g., client-call + RFP + conference-intel): **+15%**
-- Win/loss signal present (a lost/churned account corroborates): **+5%**
+First-hand signal converging from structurally independent **accounts** is the strongest confidence booster in B2B — it is the antidote to single-account and relay bias. The two account boosts below are **mutually exclusive** — apply the single higher one that qualifies.
+- **Concentration damping (independent-account precondition).** The corroboration boosts require *independent* accounts. When one account contributes **>50% of mentions** (the −20% single-account-concentration trigger), the theme is one loud account, not convergent demand, so: (a) apply **no** corroboration boost, and (b) fold that account's recency lean into the −20% concentration penalty rather than stacking a separate −15% (mirror the bias-auditor's low-N discipline — don't double-count one account's cluster). Net for such a theme: **−20%, no boost** — e.g., a 3-account theme that is 67% one whale lands at 70 − 20 = **50%**, not 70 − 20 − 15 + 10. A theme with no single account >50% is unaffected (recency still takes −15%, corroboration still applies).
+- First-hand from 3+ distinct accounts: **+10%**.
+- First-hand from 3+ distinct accounts **and** the corroboration reaches the unstructured/market tier (`analyst-note` / `conference-intel`) **or** spans all three channel tiers (structured + semi-structured + unstructured): **+15%** — applied *instead of* the +10%, not on top of it. Corroboration confined to the structured + semi-structured tiers (e.g., a client-call + an RFP from the same buyers) stays at **+10%**: signal from your own deal pipeline is correlated, so the top boost is reserved for corroboration echoed back from outside it (a market/analyst voice, or all three tiers).
+- Win/loss signal present (a lost/churned account corroborates): **+5%** — stacks on the account boost.
 - Cap: 95%. Corroboration boosts apply AFTER negative adjustments.
-- Rationale: four different buyers independently raising the same mortality-linkage gap on first-hand calls is qualitatively different from one account mentioning it ten times, or a rep relaying it.
+- Rationale: four different buyers independently raising the same mortality-linkage gap on first-hand calls is qualitatively different from one account mentioning it ten times, or a rep relaying it — and corroboration that reaches a market/analyst voice beyond your pipeline is stronger still.
 
 **Effort** — feasibility of *building the data capability*, NOT engineering sprints (1–5).
 - Measures data acquisition + curation + linkage + clinical-informatics feasibility.

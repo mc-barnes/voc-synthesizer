@@ -24,9 +24,9 @@ themes:
     distinct_accounts: 4
     win_loss_present: true
     linked_quotes:
-      - {input: "examples/inputs/client-call-2026-05-12-001.md", line: 11, text: "the blocker is mortality. We need a reliable, patient-level death date linked across the cohort"}
-      - {input: "examples/inputs/win-loss-2026-05-18-001.md", line: 15, text: "it came down to mortality data. Your competitor had a death-index linkage we could validate; you didn't"}
-      - {input: "examples/inputs/discovery-2026-05-13-001.md", line: 11, text: "Without a validated death/mortality linkage we can't build the comparative-effectiveness story"}
+      - {input: "examples/inputs/client-call-2026-05-12-001.md", line: 16, text: "the blocker is mortality. We need a reliable, patient-level death date linked across the cohort"}
+      - {input: "examples/inputs/win-loss-2026-05-18-001.md", line: 18, text: "it came down to mortality data. Your competitor had a death-index linkage we could validate; you didn't"}
+      - {input: "examples/inputs/discovery-2026-05-13-001.md", line: 16, text: "Without a validated death/mortality linkage we can't build the comparative-effectiveness story"}
     segment_distribution:
       by_account: {"Northwind Bio": 1, "Cprime Therapeutics": 1, "Halden Labs": 1, "Estuary Bio": 1}   # +1 attribution-limited (conference-intel)
       by_arr_context: {whale: 1, strategic: 2, mid: 1}
@@ -50,8 +50,8 @@ themes:
     distinct_accounts: 2
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 13, text: "We're also pushing deeper into oncology EHR — richer staging, biomarkers, and treatment detail"}
-      - {input: "examples/inputs/client-call-2026-05-20-002.md", line: 12, text: "That EHR-depth expansion is exactly the direction we want you to go"}
+      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 17, text: "We're also pushing deeper into oncology EHR — richer staging, biomarkers, and treatment detail"}
+      - {input: "examples/inputs/client-call-2026-05-20-002.md", line: 16, text: "That EHR-depth expansion is exactly the direction we want you to go"}
     segment_distribution:
       by_account: {"Cprime Therapeutics": 1, "Northwind Bio": 1}   # +1 attribution-limited (analyst-note)
       by_arr_context: {strategic: 1, whale: 1}
@@ -75,8 +75,8 @@ themes:
     distinct_accounts: 3
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/survey-2026-05-26-001.md", line: 13, text: "Get the monthly data to us faster. The six-week lag means every analysis we run is out of date before we finish it"}
-      - {input: "examples/inputs/ticket-2026-05-27-001.md", line: 14, text: "a six-week lag again. Our quarterly readouts depend on current data and we keep slipping"}
+      - {input: "examples/inputs/survey-2026-05-26-001.md", line: 17, text: "Get the monthly data to us faster. The six-week lag means every analysis we run is out of date before we finish it"}
+      - {input: "examples/inputs/ticket-2026-05-27-001.md", line: 18, text: "a six-week lag again. Our quarterly readouts depend on current data and we keep slipping"}
     segment_distribution:
       by_account: {"Vantor Pharma": 2, "Meridian Oncology": 1, "Kestrel Therapeutics": 1}
       by_arr_context: {mid: 2, small: 2}
@@ -100,8 +100,8 @@ themes:
     distinct_accounts: 3
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/client-call-2026-05-21-001.md", line: 11, text: "the specialty-pharmacy linkage gap is the single biggest hole"}
-      - {input: "examples/inputs/discovery-2026-05-22-001.md", line: 11, text: "specialty-pharmacy linkage — we have the same therapy-capture gap everyone has"}
+      - {input: "examples/inputs/client-call-2026-05-21-001.md", line: 15, text: "the specialty-pharmacy linkage gap is the single biggest hole"}
+      - {input: "examples/inputs/discovery-2026-05-22-001.md", line: 15, text: "specialty-pharmacy linkage — we have the same therapy-capture gap everyone has"}
     segment_distribution:
       by_account: {"Northwind Bio": 4, "Halden Labs": 1, "Vantor Pharma": 1}
       by_arr_context: {whale: 4, strategic: 1, mid: 1}
@@ -125,8 +125,8 @@ themes:
     distinct_accounts: 2
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/sales-relay-2026-05-19-001.md", line: 11, text: "they'd sign this quarter if we had deeper lab-value history"}
-      - {input: "examples/inputs/sales-relay-2026-05-26-002.md", line: 11, text: "they want more complete lab values with longer history ... we haven't validated that directly with their science team"}
+      - {input: "examples/inputs/sales-relay-2026-05-19-001.md", line: 15, text: "they'd sign this quarter if we had deeper lab-value history"}
+      - {input: "examples/inputs/sales-relay-2026-05-26-002.md", line: 15, text: "they want more complete lab values with longer history ... we haven't validated that directly with their science team"}
     segment_distribution:
       by_account: {"Sable Biosciences": 1, "Meridian Oncology": 1}
       by_arr_context: {small: 2}
@@ -150,8 +150,8 @@ themes:
     distinct_accounts: 3
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 11, text: "our team needs documented provenance — where each feed originates, refresh dates, and a current data dictionary"}
-      - {input: "examples/inputs/rfp-2026-05-15-001.md", line: 16, text: "Provenance: provide source lineage, refresh cadence, and a data dictionary for each feed"}
+      - {input: "examples/inputs/client-call-2026-05-14-001.md", line: 15, text: "our team needs documented provenance — where each feed originates, refresh dates, and a current data dictionary"}
+      - {input: "examples/inputs/rfp-2026-05-15-001.md", line: 20, text: "Provenance: provide source lineage, refresh cadence, and a data dictionary for each feed"}
     segment_distribution:
       by_account: {"Cprime Therapeutics": 1, "Halden Labs": 2, "Northwind Bio": 1}
       by_arr_context: {strategic: 3, whale: 1}
@@ -175,8 +175,8 @@ themes:
     distinct_accounts: 3
     win_loss_present: false
     linked_quotes:
-      - {input: "examples/inputs/discovery-2026-05-23-001.md", line: 11, text: "tying claims and EHR to the same patient record ... longitudinal cost-and-outcome work stalls"}
-      - {input: "examples/inputs/client-call-2026-05-27-002.md", line: 11, text: "the capability that would justify expanding spend is claims-to-EHR patient-record linkage"}
+      - {input: "examples/inputs/discovery-2026-05-23-001.md", line: 15, text: "tying claims and EHR to the same patient record ... longitudinal cost-and-outcome work stalls"}
+      - {input: "examples/inputs/client-call-2026-05-27-002.md", line: 15, text: "the capability that would justify expanding spend is claims-to-EHR patient-record linkage"}
     segment_distribution:
       by_account: {"Halden Labs": 1, "Cprime Therapeutics": 1, "Vantor Pharma": 1}
       by_arr_context: {strategic: 2, mid: 1}

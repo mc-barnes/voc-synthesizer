@@ -71,6 +71,7 @@ themes-audited: 7
 | ARR-context | strategic | 5 | 28% |
 | ARR-context | mid | 3 | 17% |
 | ARR-context | small | 4 | 22% |
+| ARR-context | market / — (attribution-limited; no account) | 2 | 11% |
 | Persona (client role) | rwe-scientist | 5 | 28% |
 | Persona (client role) | data-buyer | 4 | 22% |
 | Persona (client role) | heor / med-affairs / champion | 5 | 28% |
@@ -89,7 +90,7 @@ themes-audited: 7
 | Week | 2026-W21 | 9 | 50% |
 | Week | 2026-W22 | 4 | 22% |
 
-> ARR-context is reported as context. Revenue-weighted ranking is the severity-scorer's job (RICE$).
+> ARR-context counts above are **mention-weighted** (mentions per tier), not account counts — e.g., THM-004's `whale: 4` in the registry is 4 mentions from **one** whale account (Northwind), not 4 whale accounts. The severity-scorer's RICE$ RevenueReach is **account-weighted** (one arr-weight per backing account), so the two can coincide in value while meaning different things. The "market / —" row is the 2 attribution-limited sources (conference-intel, analyst-note) with no named account; with it the column sums to 100%. Revenue-weighted ranking is the scorer's job (RICE$).
 
 ---
 

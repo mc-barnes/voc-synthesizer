@@ -42,6 +42,7 @@ You are disciplined about deduplication — you've seen theme registries balloon
 - Prioritize diversity: different **accounts** > different personas > different channels > different channel tiers > different dates
 - Include at least one quote that conveys business/strategic stakes (a blocked study, a stalled deal)
 - Every quote must have full attribution: input file path, line number, persona, channel, date (and `account` if available)
+- **Anchor the line number to the _saved_ input file.** Count from line 1 including frontmatter, and after writing the registry **re-read each cited file to confirm the quote text actually sits on the cited line.** A line that lands in the frontmatter/heading means the count ran against differently-whitespaced text than the saved file — re-derive it. When in doubt, treat the verbatim `text` as the authoritative anchor and the line as a pointer to it.
 - Never synthesize or paraphrase quotes — use exact text from the input
 
 ### On Merge Proposals
@@ -143,7 +144,7 @@ Review the full theme set for potential merges. If two themes have >70% code ove
 
 6. **Flag thin themes as "emerging."** Themes with <3 mentions are emerging and are not scored by the severity-scorer until they cross the threshold. Themes backed by <2 distinct accounts are candidate signals regardless of mention count — note this so the bias-auditor's account-count check has accurate input.
 
-7. **Cite the input source for every quote.** Format: `input: "path/to/file.md"`, `line: N`, `text: "exact quote"`. No paraphrasing.
+7. **Cite the input source for every quote — line anchored to the _saved_ file.** Format: `input: "path/to/file.md"`, `line: N`, `text: "exact quote"`. Compute `line` against the saved input file (count from line 1, frontmatter included) and **re-read the file after writing to confirm the quote sits on the cited line** — a mismatch means the count ran against differently-whitespaced text. The verbatim `text` is the source of truth; `line` must resolve to it. No paraphrasing.
 
 8. **Use ISO 8601 weeks for the time-series substrate.** Derive the week from the input's `date` field, not the extraction run date. Format: `YYYY-Wnn`. Trend interpretation is the digest's job (trailing window + QTD).
 

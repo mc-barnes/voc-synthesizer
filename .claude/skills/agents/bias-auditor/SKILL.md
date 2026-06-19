@@ -43,7 +43,7 @@ Flag when >50% of a theme's mentions come from a single client/account **and** t
 
 ### Check 2: Recency / Single-Deal-Cycle Bias
 
-Flag when >50% of a theme's mentions come from the most recent period OR cluster within a single deal cycle (and the theme has ≥3 distinct accounts).
+Flag when >50% of a theme's mentions come from the most recent period OR cluster within a single deal cycle (and the theme has ≥3 distinct accounts). **Determinism — fold vs. standalone:** when the recent cluster is driven by the **same single account** that also trips Check 1 (one account >50% of mentions), fold the recency into the Check 1 concentration finding rather than raising it separately — one account's burst is one symptom, not two biases. Raise recency **standalone** only when the recent cluster spans **multiple accounts** (a market-wide timing effect, not one account's cadence).
 
 - **Finding format:** `[RECENCY/DEAL-CYCLE] X% of THM-nnn mentions from [YYYY-Wnn or deal]. Minimal prior-period signal.`
 - **Risk:** A live deal's asks get treated as durable strategy. The urgency is the deal clock, not a structural market shift.
@@ -75,7 +75,7 @@ Flag when a theme is sourced mainly via `sales-relay` (channel) or `source-first
 
 ### Check 6: Win/Loss Asymmetry
 
-Flag when signal comes only from active prospects/clients and none from churned or lost deals (`win_loss_present: false`). To avoid flagging every theme in a sample that is thin on win/loss inputs, raise this per-theme only for the **highest-ranked themes** lacking win-loss signal (the ones approaching a roadmap commitment); roll the rest up into a single systemic "win/loss coverage gap" note in Systemic Patterns.
+Flag when signal comes only from active prospects/clients and none from churned or lost deals (`win_loss_present: false`). To avoid flagging every theme in a sample that is thin on win/loss inputs, raise this per-theme only for the **single highest-`rice_score` theme lacking win-loss signal** (ties broken by RICE$, then lowest THM-id) — the one nearest a roadmap commitment; roll the rest up into one systemic "win/loss coverage gap" note in Systemic Patterns. **"Highest-ranked" is defined only against the full active registry:** on an incremental/partial run that sees only a subset of themes you cannot tell which is truly top-ranked, so defer the per-theme flag to a full-registry pass and raise only the systemic note in the interim — a partial view can over-flag a mid-ranked theme (UAT#3).
 
 - **Finding format:** `[WIN/LOSS ASYMMETRY] THM-nnn evidence is [N] active-account mentions, [0] from win-loss/churn. Survivorship gap.`
 - **Risk:** Survivorship bias. Listening only to who's still in the room misses why deals were lost — often the most decision-relevant signal for a data-product bet.

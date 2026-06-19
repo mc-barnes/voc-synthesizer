@@ -54,10 +54,11 @@ B2B signal is **lumpy** — a few touches per account per quarter, gated by deal
   ```
 - Count total active themes and new themes (first_seen within current period).
 
-### Step 3: Rank Themes (two rankings)
+### Step 3: Rank Themes (RICE$ primary, base RICE directional)
 - Read active themes from `_registry.yaml`.
-- Produce **two** rankings: by `rice_score` (client-count RICE) and by the revenue-weighted `RICE$`. Unscored themes go to "Emerging Signals."
-- Where the two rankings disagree, note it — that gap is the revenue-weighting insight the council needs.
+- **Rank by `RICE$` (revenue-weighted) — this is the primary council ranking.** Show base `rice_score` (client-count RICE) alongside as **directional** (its Reach is an unanchored segment estimate, so it signals breadth, not a precise rank). Unscored themes go to "Emerging Signals."
+- Present **one canonical ranking table sorted by RICE$**, carrying both RICE$ and RICE columns with the sort key stated, so the two rankings are never silently mixed.
+- **RICE and RICE$ are different scales** (different reach units) — compare ranks within a column, not magnitudes across. Where a theme's RICE and RICE$ ranks diverge, note it — that gap is the revenue-weighting insight the council needs.
 
 ### Step 3b: Assess Signal Quality (B2B)
 For each theme, derive from `segment_distribution` (`distinct_accounts`, `by_source`, `by_channel`, `win_loss_present`) and open bias flags:
@@ -67,9 +68,9 @@ For each theme, derive from `segment_distribution` (`distinct_accounts`, `by_sou
 
 ### Step 4: Render Each Theme
 
-**Full treatment (top 3–5 by RICE and any whose RICE$ rank diverges sharply):**
+**Full treatment (top 3–5 by RICE$ and any whose RICE rank diverges sharply):**
 ```markdown
-### [rank]. THM-nnn: [canonical name] — RICE [score] · RICE$ [rev-wtd] (Kano: [class])
+### THM-nnn: [canonical name] — RICE$ [rev-wtd] (primary) · RICE [score] (directional) · Kano [class]
 **Reach:** [N accounts/studies] across **[N] distinct accounts** ([arr mix, e.g., 1 whale, 2 strategic])
 **Trend:** [period counts, absolute] · QTD [n] · [trailing-window note]  *(WoW% shown only if ≥ floor)*
 **Signal quality:** Strong | Moderate | Weak — [N] first-hand / [N] relayed; [tiers represented]
@@ -83,7 +84,7 @@ For each theme, derive from `segment_distribution` (`distinct_accounts`, `by_sou
 
 **Abbreviated (remaining themes):**
 ```markdown
-### [rank]. THM-nnn: [canonical name] — RICE [score] · RICE$ [rev-wtd] (Kano: [class])
+### THM-nnn: [canonical name] — RICE$ [rev-wtd] · RICE [score] (Kano: [class])
 [N] mentions / [N] accounts | [bias flag or "clean"]
 ```
 
@@ -149,9 +150,13 @@ bias-flags: [N]
 
 ---
 
-## Top Themes — RICE and Revenue-Weighted
+## Top Themes — ranked by RICE$ (revenue-weighted; base RICE directional)
 
-[Full treatment for top themes; note any RICE vs RICE$ rank divergence]
+[One canonical ranking table sorted by RICE$, with both RICE$ and RICE columns, Kano, distinct accounts, and open bias flag — sort key stated]
+
+> **RICE$ = (RevenueReach × Impact × Confidence) / Effort**, RevenueReach = Σ per-account ARR weight (whale 4 · strategic 3 · mid 2 · small 1). Base RICE substitutes client-count Reach — different scale, shown as directional.
+
+[Full-treatment deep-dives: the top themes by RICE$ plus any sharply RICE↔RICE$-divergent theme; note the divergence]
 
 [Abbreviated entries for remaining scored themes]
 
@@ -178,7 +183,7 @@ bias-flags: [N]
 
 Before saving the digest:
 - [ ] All active themes are present (none accidentally omitted)
-- [ ] Themes are ranked by RICE, and the revenue-weighted RICE$ ranking is shown; divergences are noted
+- [ ] Themes are ranked by **RICE$ (primary)** in one canonical table with both RICE$ and RICE columns and a stated sort key; base RICE is labeled **directional**; the **RICE$ formula footnote** is present; the two are flagged as different scales and RICE↔RICE$ divergences are noted
 - [ ] Headline volume metric is **distinct accounts**, not mention count
 - [ ] Trend uses absolute counts + QTD; **no WoW% appears on any theme below the count floor (5)**
 - [ ] Signal quality (Strong/Moderate/Weak) reflects distinct accounts + first-hand share, not channel-tier ratio alone

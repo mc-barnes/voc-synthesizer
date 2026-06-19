@@ -18,9 +18,24 @@ bias-flags: 6
 
 ---
 
-## Top Themes — RICE and Revenue-Weighted (RICE$)
+## Top Themes — ranked by RICE$ (revenue-weighted; base RICE directional)
 
-### 1. THM-001: Mortality / death-index linkage gap — RICE 20 · RICE$ 8.1 (Kano: basic)
+**Primary ranking = RICE$** (revenue-weighted reach) — this is the council ranking. Base **RICE** (client-count reach) is shown alongside but is **directional**: its Reach is an unanchored segment estimate, so read it as breadth, not a precise rank. **RICE and RICE$ are different scales — compare ranks within a column, never magnitudes across them.** The gap between a theme's RICE and RICE$ rank is the revenue-weighting insight.
+
+| Rank (RICE$) | Theme | RICE$ | RICE | Kano | Accounts | Open bias flag |
+|:---:|---|:---:|:---:|---|:---:|---|
+| 1 | THM-001: Mortality / death-index linkage gap | 8.1 | 20 | basic | 4 | None |
+| 2 | THM-006: Data provenance & documentation | 8.0 | 20 | basic | 3 | Win/loss asymmetry |
+| 3 | THM-004: Specialty-pharmacy dispensing linkage | 3.4 | 3 | basic | 3 | Account concentration |
+| 4 | THM-007: Claims-to-EHR patient-record linkage | 3.2 | 8 | basic | 3 | None |
+| 5 | THM-002: Oncology EHR depth expansion | 1.75 | 5 | performance | 2 | Confirmation · low-account |
+| 6 | THM-003: Faster monthly data delivery | 1.73 | 17 | performance | 3 | Recency |
+
+> **RICE$ = (RevenueReach × Impact × Confidence) / Effort**, where **RevenueReach = Σ per-account ARR weight (whale 4 · strategic 3 · mid 2 · small 1)**. Base RICE substitutes client-count Reach in the same formula — same shape, different reach unit, so the two are not comparable in magnitude. The RICE↔RICE$ rank gap is the signal: THM-003 is broad by client count but last by revenue; THM-004 is the reverse (whale-backed).
+
+Deep-dives on the notable themes follow — the top by RICE$ plus the two sharp RICE↔RICE$ divergences (THM-004 up, THM-003 down).
+
+### THM-001: Mortality / death-index linkage gap — RICE$ 8.1 (primary) · RICE 20 (directional) · Kano basic
 **Reach:** ~30 oncology-RWE buyers across **4 distinct accounts** (1 whale, 2 strategic, 1 mid)
 **Trend:** W20: 3 → W21: 2 · QTD 5 mentions / 4 accounts
 **Signal quality:** Strong — 5 first-hand / 0 relayed; structured + semi + unstructured (3 tiers)
@@ -33,7 +48,7 @@ bias-flags: 6
 
 ---
 
-### 2. THM-006: Data provenance & documentation — RICE 20 · RICE$ 8.0 (Kano: basic)
+### THM-006: Data provenance & documentation — RICE$ 8.0 (primary) · RICE 20 (directional) · Kano basic
 **Reach:** ~25 buyers across **3 distinct accounts** (1 whale, 2 strategic)
 **Trend:** W20: 3 → W21: 1 · QTD 4 mentions / 3 accounts
 **Signal quality:** Strong — 4 first-hand / 0 relayed; 2 tiers. Low effort (documentation/curation).
@@ -46,7 +61,7 @@ bias-flags: 6
 
 ---
 
-### 3. THM-003: Faster monthly data delivery — RICE 17 · RICE$ 1.73 (Kano: performance)
+### THM-003: Faster monthly data delivery — RICE$ 1.73 (primary) · RICE 17 (directional) · Kano performance — RICE↔RICE$ divergence callout
 **Reach:** broad — ~40 across **3 distinct accounts** (all mid/small)
 **Trend:** W21: 1 → W22: 3 · QTD 4 mentions / 3 accounts (W22-weighted)
 **Signal quality:** Moderate — 4 first-hand; recent cluster.
@@ -59,7 +74,7 @@ bias-flags: 6
 
 ---
 
-### 4. THM-004: Specialty-pharmacy dispensing linkage — RICE 3 · RICE$ 3.4 (Kano: basic)
+### THM-004: Specialty-pharmacy dispensing linkage — RICE$ 3.4 (primary) · RICE 3 (directional) · Kano basic — RICE↔RICE$ divergence callout
 **Reach:** ~8 across **3 distinct accounts** — but 67% Northwind Bio (whale)
 **Trend:** W20: 2 → W21: 4 · QTD 6 mentions / 3 accounts
 **Signal quality:** Weak — single-account concentration.
@@ -72,9 +87,9 @@ bias-flags: 6
 
 ---
 
-### Other scored themes
-- **THM-007: Claims-to-EHR patient-record linkage** — RICE 8 · RICE$ 3.2 | 3 accounts, first-hand, buyer present | clean (single tier)
-- **THM-002: Oncology EHR depth expansion** — RICE 5 · RICE$ 1.75 | confirmation flag (aligns with the EHR-data bet) + only 2 accounts | corroborate before acting
+### Other scored themes (brief)
+- **THM-007: Claims-to-EHR patient-record linkage** — RICE$ 3.2 · RICE 8 | 3 accounts, first-hand, buyer present | clean (single channel tier)
+- **THM-002: Oncology EHR depth expansion** — RICE$ 1.75 · RICE 5 | confirmation flag (aligns with the EHR-data bet) + only 2 accounts | corroborate before acting
 
 ---
 
